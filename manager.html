@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Панель менеджера - Рабочее место дилера</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
-    <link rel="stylesheet" href="css/manager.css?v=11">
+    <link rel="stylesheet" href="css/manager.css?v=12">
 </head>
 <body>
     <div class="manager-container">
@@ -49,6 +49,49 @@
                 <h2>История смен</h2>
                 <button id="exportCsv" class="btn-export">⬇ Экспорт в CSV</button>
             </div>
+
+            <!-- Панель фильтров -->
+            <div class="filters-panel">
+                <div class="filter-group">
+                    <label for="filterDealer">Дилер:</label>
+                    <select id="filterDealer">
+                        <option value="">Все дилеры</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterTable">Стол:</label>
+                    <select id="filterTable">
+                        <option value="">Все столы</option>
+                        <option value="1">Стол 1</option>
+                        <option value="2">Стол 2</option>
+                        <option value="3">Стол 3</option>
+                        <option value="4">Стол 4</option>
+                        <option value="5">Стол 5</option>
+                        <option value="6">Стол 6</option>
+                        <option value="7">Стол 7</option>
+                        <option value="8">Стол 8</option>
+                        <option value="9">Стол 9</option>
+                        <option value="10">Стол 10</option>
+                        <option value="11">Стол 11</option>
+                        <option value="12">Стол 12</option>
+                        <option value="final">Финальный стол</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterDateFrom">Дата с:</label>
+                    <input type="date" id="filterDateFrom">
+                </div>
+
+                <div class="filter-group">
+                    <label for="filterDateTo">Дата по:</label>
+                    <input type="date" id="filterDateTo">
+                </div>
+
+                <button id="resetFilters" class="btn-reset">✖ Сбросить</button>
+            </div>
+
             <div class="history-table-wrap">
                 <table class="history-table">
                     <thead>
@@ -59,12 +102,17 @@
                             <th>Конец</th>
                             <th>Длит., мин</th>
                             <th>Раздач</th>
+                            <th>Действия</th>
                         </tr>
                     </thead>
                     <tbody id="historyBody">
-                        <tr><td colspan="6" class="placeholder">История пуста</td></tr>
+                        <tr><td colspan="7" class="placeholder">История пуста</td></tr>
                     </tbody>
                 </table>
+            </div>
+
+            <div class="history-summary">
+                <span id="filteredCount">0</span> записей из <span id="totalCount">0</span>
             </div>
         </section>
     </div>
@@ -72,8 +120,8 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=11"></script>
-    <script src="js/auth.js?v=11"></script>
-    <script src="js/manager.js?v=11"></script>
+    <script src="js/firebase-config.js?v=12"></script>
+    <script src="js/auth.js?v=12"></script>
+    <script src="js/manager.js?v=12"></script>
 </body>
 </html>
