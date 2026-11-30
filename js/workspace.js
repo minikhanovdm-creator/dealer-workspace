@@ -37,10 +37,21 @@ function positionButtons() {
 positionButtons();
 window.addEventListener('resize', positionButtons);
 
+// Флаг: данные загружены
+let dataLoaded = false;
+
 // Слушаем изменения по своему столу
 database.ref(`tables/${tableKey}`).on('value', (snapshot) => {
     const data = snapshot.val();
-    if (!data) return;
+    
+    // Если данных нет — ждём (возможно, login.js ещё не записал)
+    if (!data) {
+        console.log('Данные стола ещё не загружены, ждём...');
+        return;
+    }
+
+    dataLoaded = true;
+    console.log('Данные стола загружены:', data);
 
     dealsCountElement.textContent = data.dealsCount || 0;
 
@@ -52,8 +63,29 @@ database.ref(`tables/${tableKey}`).on('value', (snapshot) => {
     }
 });
 
+// Таймаут: если данные не загрузились за 10 секунд — показываем предупреждение
+setTimeout(() => {
+    if (!dataLoaded) {
+        console.warn('Данные не загружены за 10 секунд');
+        // Не редиректим, просто показываем сообщение
+        const header = document.querySelector('.header-info');
+        if (header) {
+            const warning = document.createElement('p');
+            warning.style.color = '#e74c3c';
+            warning.style.marginTop = '10px';
+            warning.textContent = '⚠️ Ожидание данных от сервера...';
+            header.appendChild(warning);
+        }
+    }
+}, 10000);
+
 // Новая раздача
 newDealBtn.addEventListener('click', () => {
+    if (!dataLoaded) {
+        alert('Данные ещё не загружены. Подождите несколько секунд.');
+        return;
+    }
+    
     database.ref(`tables/${tableKey}/dealsCount`).transaction((currentCount) => {
         return (currentCount || 0) + 1;
     });
@@ -65,6 +97,10 @@ newDealBtn.addEventListener('click', () => {
 // Кнопки sit open
 sitOpenButtons.forEach((btn, index) => {
     btn.addEventListener('click', () => {
+        if (!dataLoaded) {
+            alert('Данные ещё не загружены. Подождите несколько секунд.');
+            return;
+        }
         database.ref(`tables/${tableKey}/sitOpen/${index}`).set(true);
     });
 });
@@ -103,9 +139,9 @@ endShiftBtn.addEventListener('click', () => {
             shiftStartTime: null,
             dealsCount: 0,
             sitOpen: [false, false, false, false, false, false, false, false, false]
+        }).then(() => {
+            localStorage.clear();
+            window.location.href = 'dealer.html';
         });
-
-        localStorage.clear();
-        window.location.href = 'dealer.html';
     });
 });
