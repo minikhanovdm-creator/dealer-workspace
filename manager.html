@@ -16,13 +16,52 @@
             </div>
         </header>
 
+        <!-- Сводка -->
+        <section class="summary-bar" id="summaryBar">
+            <div class="summary-item">
+                <div class="summary-value" id="activeShifts">0</div>
+                <div class="summary-label">Активных смен</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-value" id="todayDeals">0</div>
+                <div class="summary-label">Раздач сегодня</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-value" id="todayShifts">0</div>
+                <div class="summary-label">Смен сегодня</div>
+            </div>
+        </section>
+
         <main class="manager-main">
             <div class="tables-grid" id="tablesGrid">
-                <p style="grid-column: 1/-1; text-align:center; color:#7f8c8d; padding:40px;">
-                    Загрузка столов...
-                </p>
+                <p class="placeholder">Загрузка столов...</p>
             </div>
         </main>
+
+        <!-- История смен -->
+        <section class="history-section">
+            <div class="history-header">
+                <h2>История смен</h2>
+                <button id="exportCsv" class="btn-export">⬇ Экспорт в CSV</button>
+            </div>
+            <div class="history-table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Дилер</th>
+                            <th>Стол</th>
+                            <th>Начало</th>
+                            <th>Конец</th>
+                            <th>Длит., мин</th>
+                            <th>Раздач</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        <tr><td colspan="6" class="placeholder">История пуста</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
