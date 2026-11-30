@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рабочее место дилера</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            padding: 50px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .role-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .role-btn {
+            padding: 25px;
+            font-size: 20px;
+            font-weight: 700;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: block;
+            color: white;
+        }
+
+        .role-btn.dealer {
+            background: #27ae60;
+        }
+
+        .role-btn.dealer:hover {
+            background: #229954;
+            transform: translateY(-3px);
+        }
+
+        .role-btn.manager {
+            background: #3498db;
+        }
+
+        .role-btn.manager:hover {
+            background: #2980b9;
+            transform: translateY(-3px);
+        }
+
+        .description {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Рабочее место дилера</h1>
+        <div class="role-buttons">
+            <a href="dealer.html" class="role-btn dealer">
+                👤 Я дилер
+                <div class="description">Вход для дилеров за столом</div>
+            </a>
+            <a href="manager.html" class="role-btn manager">
+                📊 Я менеджер
+                <div class="description">Панель управления столами</div>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
