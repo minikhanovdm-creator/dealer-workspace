@@ -23,42 +23,67 @@ let soundEnabled = false;
 let audioContext = null;
 
 function initAudio() {
-    if (!audioContext) {
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    // Разблокировать AudioContext после пользовательского действия
-    if (audioContext.state === 'suspended') {
-        audioContext.resume();
+    try {
+        if (!audioContext) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) {
+                console.warn('⚠️ Web Audio API не поддерживается');
+                return false;
+            }
+            audioContext = new AudioContextClass();
+            console.log('✅ AudioContext создан:', audioContext.state);
+        }
+        // Разблокировать после пользовательского действия
+        if (audioContext.state === 'suspended') {
+            audioContext.resume().then(() => {
+                console.log('✅ AudioContext resumed');
+            });
+        }
+        return true;
+    } catch (error) {
+        console.error('❌ Ошибка инициализации AudioContext:', error);
+        return false;
     }
 }
 
 function playTone(frequency, duration, type = 'sine', delay = 0) {
-    if (!soundEnabled || !audioContext) return;
+    if (!soundEnabled || !audioContext) {
+        console.log('🔇 Звук выключен или AudioContext не инициализирован');
+        return;
+    }
 
-    const oscillator = audioContext.createOscillator();
-    const gainNode = audioContext.createGain();
+    try {
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
 
-    oscillator.connect(gainNode);
-    gainNode.connect(audioContext.destination);
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
 
-    oscillator.type = type;
-    oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime + delay);
+        oscillator.type = type;
+        oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime + delay);
 
-    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime + delay);
-    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + delay + duration);
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime + delay);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + delay + duration);
 
-    oscillator.start(audioContext.currentTime + delay);
-    oscillator.stop(audioContext.currentTime + delay + duration);
+        oscillator.start(audioContext.currentTime + delay);
+        oscillator.stop(audioContext.currentTime + delay + duration);
+        
+        console.log(`🎵 Воспроизведение: ${frequency}Hz, ${duration}s, ${type}`);
+    } catch (error) {
+        console.error('❌ Ошибка воспроизведения тона:', error);
+    }
 }
 
 // Сигнал SIT OPEN — двойной тревожный
 function playSitOpenSound() {
+    console.log('🔔 SIT OPEN звук');
     playTone(880, 0.15, 'square', 0);
     playTone(660, 0.15, 'square', 0.15);
 }
 
 // Начало смены — восходящий тон
 function playShiftStartSound() {
+    console.log('🎵 Начало смены звук');
     playTone(523, 0.1, 'sine', 0);
     playTone(659, 0.1, 'sine', 0.1);
     playTone(784, 0.2, 'sine', 0.2);
@@ -66,27 +91,54 @@ function playShiftStartSound() {
 
 // Конец смены — нисходящий тон
 function playShiftEndSound() {
+    console.log('🎶 Конец смены звук');
     playTone(784, 0.1, 'sine', 0);
     playTone(659, 0.1, 'sine', 0.1);
     playTone(523, 0.2, 'sine', 0.2);
 }
 
-// Переключатель звука
-const soundToggleBtn = document.getElementById('soundToggle');
-soundToggleBtn.addEventListener('click', () => {
-    soundEnabled = !soundEnabled;
-
-    if (soundEnabled) {
-        initAudio();
-        soundToggleBtn.textContent = '🔊 Звук включен';
-        soundToggleBtn.classList.add('active');
-        // Тестовый сигнал
-        playTone(440, 0.2, 'sine');
-    } else {
-        soundToggleBtn.textContent = '🔇 Звук выключен';
-        soundToggleBtn.classList.remove('active');
+// Переключатель звука — ждём загрузки DOM
+function initSoundButton() {
+    const soundToggleBtn = document.getElementById('soundToggle');
+    
+    if (!soundToggleBtn) {
+        console.error('❌ Кнопка звука не найдена! Проверьте manager.html');
+        return;
     }
-});
+
+    console.log('✅ Кнопка звука найдена:', soundToggleBtn);
+
+    soundToggleBtn.addEventListener('click', () => {
+        console.log('👆 Клик по кнопке звука');
+        soundEnabled = !soundEnabled;
+
+        if (soundEnabled) {
+            const audioInitialized = initAudio();
+            if (audioInitialized) {
+                soundToggleBtn.textContent = '🔊 Звук включен';
+                soundToggleBtn.classList.add('active');
+                // Тестовый сигнал
+                setTimeout(() => playTone(440, 0.3, 'sine'), 100);
+                console.log('✅ Звук включен');
+            } else {
+                soundEnabled = false;
+                alert('Не удалось инициализировать звук. Попробуйте другой браузер.');
+            }
+        } else {
+            soundToggleBtn.textContent = '🔇 Звук выключен';
+            soundToggleBtn.classList.remove('active');
+            console.log('🔇 Звук выключен');
+        }
+    });
+}
+
+// Вызываем после загрузки DOM
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSoundButton);
+} else {
+    // DOM уже готов
+    initSoundButton();
+}
 
 // ============================================
 // 📋 РАБОТА СО СТОЛАМИ
