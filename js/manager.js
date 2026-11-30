@@ -1,7 +1,6 @@
 const tablesGrid = document.getElementById('tablesGrid');
-const connectionStatus = document.getElementById('connectionStatus');
-const statusDot = connectionStatus.querySelector('.status-dot');
-const statusText = connectionStatus.querySelector('.status-text');
+const statusDot = document.querySelector('.status-dot');
+const statusText = document.querySelector('.status-text');
 
 let tablesData = {};
 
@@ -12,7 +11,8 @@ function createTableCard(tableId, tableData) {
     card.id = `table-${tableId}`;
 
     const tableTitle = tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`;
-    
+    const sitOpen = tableData.sitOpen || [];
+
     card.innerHTML = `
         <div class="table-header">
             <div class="table-title">${tableTitle}</div>
@@ -37,8 +37,8 @@ function createTableCard(tableId, tableData) {
             ` : ''}
         </div>
         <div class="sit-open-grid">
-            ${(tableData.sitOpen || []).map((isOpen, index) => `
-                <button class="seat-btn ${isOpen ? 'active' : ''}" 
+            ${[0,1,2,3,4,5,6,7,8].map(index => `
+                <button class="seat-btn ${sitOpen[index] ? 'active' : ''}" 
                         data-table="${tableId}" 
                         data-seat="${index}">
                     SIT ${index + 1}
@@ -50,12 +50,10 @@ function createTableCard(tableId, tableData) {
     return card;
 }
 
-// Инициализация всех столов
-function initTables(tables) {
-    tablesData = tables;
+// Отрисовка всех столов
+function renderTables(tables) {
     tablesGrid.innerHTML = '';
 
-    // Сортируем столы: 1-12, затем финальный
     const tableIds = Object.keys(tables).sort((a, b) => {
         if (a === 'table_final') return 1;
         if (b === 'table_final') return -1;
@@ -71,14 +69,14 @@ function initTables(tables) {
     attachSeatButtonListeners();
 }
 
-// Навешивание обработчиков на кнопки мест
+// Обработчики сброса SIT OPEN
 function attachSeatButtonListeners() {
     document.querySelectorAll('.seat-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const tableId = btn.dataset.table;
             const seatIndex = parseInt(btn.dataset.seat);
             const tableKey = tableId === 'final' ? 'table_final' : `table_${tableId}`;
-            
+
             if (btn.classList.contains('active')) {
                 database.ref(`tables/${tableKey}/sitOpen/${seatIndex}`).set(false);
             }
@@ -86,24 +84,12 @@ function attachSeatButtonListeners() {
     });
 }
 
-// Слушаем все изменения в Firebase
-database.ref('tables').on('value', (snapshot) => {
-    const tables = snapshot.val() || {};
-    
-    // Инициализируем столы если их нет
-    if (Object.keys(tables).length === 0) {
-        for (let i = 1; i <= 12; i++) {
-            tables[`table_${i}`] = {
-                id: i,
-                dealer: null,
-                shiftStarted: false,
-                shiftStartTime: null,
-                dealsCount: 0,
-                sitOpen: [false, false, false, false, false, false, false, false, false]
-            };
-        }
-        tables['table_final'] = {
-            id: 'final',
+// Инициализация столов в Firebase (если их ещё нет)
+function initTablesInFirebase() {
+    const initialData = {};
+    for (let i = 1; i <= 12; i++) {
+        initialData[`table_${i}`] = {
+            id: i,
             dealer: null,
             shiftStarted: false,
             shiftStartTime: null,
@@ -111,17 +97,44 @@ database.ref('tables').on('value', (snapshot) => {
             sitOpen: [false, false, false, false, false, false, false, false, false]
         };
     }
-    
-    initTables(tables);
+    initialData['table_final'] = {
+        id: 'final',
+        dealer: null,
+        shiftStarted: false,
+        shiftStartTime: null,
+        dealsCount: 0,
+        sitOpen: [false, false, false, false, false, false, false, false, false]
+    };
+
+    database.ref('tables').transaction((current) => {
+        if (current === null) {
+            return initialData;
+        }
+        return undefined; // не менять существующие данные
+    });
+}
+
+// Слушаем изменения в Firebase
+database.ref('tables').on('value', (snapshot) => {
+    const tables = snapshot.val();
+
+    if (!tables || Object.keys(tables).length === 0) {
+        // База пустая — инициализируем столы
+        initTablesInFirebase();
+        return;
+    }
+
+    tablesData = tables;
+    renderTables(tables);
 });
 
-// Статус подключения
+// Реальный статус подключения к Firebase
 database.ref('.info/connected').on('value', (snapshot) => {
     if (snapshot.val() === true) {
         statusDot.classList.remove('disconnected');
         statusText.textContent = 'Подключено';
     } else {
         statusDot.classList.add('disconnected');
-        statusText.textContent = 'Отключено';
+        statusText.textContent = 'Нет соединения';
     }
 });
