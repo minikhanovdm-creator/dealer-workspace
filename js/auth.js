@@ -1,9 +1,11 @@
 // Проверка авторизации
 function checkAuth(required = true) {
+    console.log('🔐 checkAuth вызван, required =', required);
     return new Promise((resolve) => {
         firebase.auth().onAuthStateChanged((user) => {
+            console.log('👤 onAuthStateChanged:', user ? user.email : 'не авторизован');
             if (required && !user) {
-                // Не авторизован — редирект на login
+                console.log('➡️ Редирект на login.html');
                 window.location.href = 'login.html';
             } else {
                 resolve(user);
@@ -14,6 +16,7 @@ function checkAuth(required = true) {
 
 // Выход из системы
 function logout() {
+    console.log('🚪 logout вызван');
     firebase.auth().signOut().then(() => {
         console.log('✅ Выход выполнен');
         window.location.href = 'login.html';
@@ -28,20 +31,9 @@ function getCurrentUser() {
     return firebase.auth().currentUser;
 }
 
-// Добавить кнопку выхода в хедер
-function addLogoutButton() {
-    const header = document.querySelector('.workspace-header') || document.querySelector('.manager-header');
-    if (!header) return;
-
-    const logoutBtn = document.createElement('button');
-    logoutBtn.textContent = '🚪 Выйти';
-    logoutBtn.className = 'logout-btn';
-    logoutBtn.addEventListener('click', logout);
-    header.appendChild(logoutBtn);
-}
-
-// Экспорт функций
+// Экспорт в глобальную область
 window.checkAuth = checkAuth;
 window.logout = logout;
 window.getCurrentUser = getCurrentUser;
-window.addLogoutButton = addLogoutButton;
+
+console.log('✅ auth.js загружен, функции экспортированы');
