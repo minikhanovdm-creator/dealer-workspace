@@ -72,11 +72,33 @@ function createTableCard(tableId, tableData) {
 function renderTables(tables) {
     tablesGrid.innerHTML = '';
 
+    // Собираем только активные столы
+    const activeTables = [];
+    
     ALL_TABLE_KEYS.forEach(tableKey => {
-        const tableData = tables[tableKey] || defaultTable(tableKey);
-        const tableId = tableKey === 'table_final' ? 'final' : tableKey.split('_')[1];
-        tablesGrid.appendChild(createTableCard(tableId, tableData));
+        const tableData = tables[tableKey];
+        if (tableData && tableData.shiftStarted) {
+            const tableId = tableKey === 'table_final' ? 'final' : tableKey.split('_')[1];
+            activeTables.push({ tableId, tableData });
+        }
     });
+
+    // Если нет активных столов
+    if (activeTables.length === 0) {
+        tablesGrid.innerHTML = '<p class="placeholder">Нет активных смен</p>';
+    } else {
+        // Сортируем по номеру стола
+        activeTables.sort((a, b) => {
+            if (a.tableId === 'final') return 1;
+            if (b.tableId === 'final') return -1;
+            return parseInt(a.tableId) - parseInt(b.tableId);
+        });
+
+        // Рендерим только активные
+        activeTables.forEach(({ tableId, tableData }) => {
+            tablesGrid.appendChild(createTableCard(tableId, tableData));
+        });
+    }
 
     attachSeatButtonListeners();
     updateSummary(tables);
