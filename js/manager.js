@@ -1,72 +1,42 @@
-// САМОЕ ПЕРВОЕ СООБЩЕНИЕ — чтобы понять, загрузился ли скрипт
 console.log('🚀 manager.js начал загружаться');
-console.log('📍 document.readyState:', document.readyState);
 
-// Ждём полной загрузки DOM
 document.addEventListener('DOMContentLoaded', () => {
     console.log('✅ DOMContentLoaded сработал');
-    console.log('🔍 Проверяем элементы...');
-    console.log('  - tablesGrid:', document.getElementById('tablesGrid') ? 'найден' : 'НЕ НАЙДЕН');
-    console.log('  - soundToggle:', document.getElementById('soundToggle') ? 'найден' : 'НЕ НАЙДЕН');
-    console.log('  - connectionStatus:', document.getElementById('connectionStatus') ? 'найден' : 'НЕ НАЙДЕН');
-    console.log('  - historyBody:', document.getElementById('historyBody') ? 'найден' : 'НЕ НАЙДЕН');
-    console.log('  - activeShifts:', document.getElementById('activeShifts') ? 'найден' : 'НЕ НАЙДЕН');
-    console.log('  - todayDeals:', document.getElementById('todayDeals') ? 'найден' : 'НЕ НАЙДЕН');
-    console.log('  - todayShifts:', document.getElementById('todayShifts') ? 'найден' : 'НЕ НАЙДЕН');
-    console.log('  - exportCsv:', document.getElementById('exportCsv') ? 'найден' : 'НЕ НАЙДЕН');
-    
-    // Проверяем Firebase
-    console.log('🔥 database:', typeof database !== 'undefined' ? 'определён' : 'НЕ ОПРЕДЕЛЁН');
-    console.log('🔥 firebase:', typeof firebase !== 'undefined' ? 'определён' : 'НЕ ОПРЕДЕЛЁН');
-    
-    initManager();
-});
 
-function initManager() {
-    console.log('🎯 initManager запущен');
-    
     const tablesGrid = document.getElementById('tablesGrid');
     const statusDot = document.querySelector('.status-dot');
     const statusText = document.querySelector('.status-text');
     const historyBody = document.getElementById('historyBody');
-    
+
     const activeShiftsEl = document.getElementById('activeShifts');
     const todayDealsEl = document.getElementById('todayDeals');
     const todayShiftsEl = document.getElementById('todayShifts');
     const exportCsvBtn = document.getElementById('exportCsv');
-    
+
     const ALL_TABLE_KEYS = [];
     for (let i = 1; i <= 12; i++) ALL_TABLE_KEYS.push(`table_${i}`);
     ALL_TABLE_KEYS.push('table_final');
-    
+
     let tablesData = {};
     let currentShifts = null;
     let previousTables = {};
-    
+    let filtersInitialized = false;
+
     // ============================================
     // 🔊 ЗВУКОВЫЕ УВЕДОМЛЕНИЯ
     // ============================================
-    console.log('🔊 Инициализация звуковой системы...');
-    
     let soundEnabled = false;
     let audioContext = null;
-    
+
     function initAudio() {
-        console.log('🎵 initAudio вызван');
         try {
             if (!audioContext) {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (!AudioContextClass) {
-                    console.warn('⚠️ Web Audio API не поддерживается');
-                    return false;
-                }
+                if (!AudioContextClass) return false;
                 audioContext = new AudioContextClass();
-                console.log('✅ AudioContext создан, state:', audioContext.state);
             }
             if (audioContext.state === 'suspended') {
-                audioContext.resume().then(() => {
-                    console.log('✅ AudioContext resumed');
-                });
+                audioContext.resume();
             }
             return true;
         } catch (error) {
@@ -74,12 +44,9 @@ function initManager() {
             return false;
         }
     }
-    
+
     function playTone(frequency, duration, type = 'sine', delay = 0) {
-        if (!soundEnabled || !audioContext) {
-            console.log('🔇 Звук выключен или AudioContext не готов');
-            return;
-        }
+        if (!soundEnabled || !audioContext) return;
         try {
             const oscillator = audioContext.createOscillator();
             const gainNode = audioContext.createGain();
@@ -91,48 +58,38 @@ function initManager() {
             gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + delay + duration);
             oscillator.start(audioContext.currentTime + delay);
             oscillator.stop(audioContext.currentTime + delay + duration);
-            console.log(`🎵 Тон: ${frequency}Hz, ${duration}s, ${type}`);
         } catch (error) {
             console.error('❌ Ошибка воспроизведения:', error);
         }
     }
-    
+
     function playSitOpenSound() {
-        console.log('🔔 playSitOpenSound');
         playTone(880, 0.15, 'square', 0);
         playTone(660, 0.15, 'square', 0.15);
     }
-    
+
     function playShiftStartSound() {
-        console.log('🎵 playShiftStartSound');
         playTone(523, 0.1, 'sine', 0);
         playTone(659, 0.1, 'sine', 0.1);
         playTone(784, 0.2, 'sine', 0.2);
     }
-    
+
     function playShiftEndSound() {
-        console.log('🎶 playShiftEndSound');
         playTone(784, 0.1, 'sine', 0);
         playTone(659, 0.1, 'sine', 0.1);
         playTone(523, 0.2, 'sine', 0.2);
     }
-    
-    // Кнопка звука
+
     const soundToggleBtn = document.getElementById('soundToggle');
-    console.log('🔘 soundToggleBtn:', soundToggleBtn ? 'найден' : 'НЕ НАЙДЕН');
-    
     if (soundToggleBtn) {
         soundToggleBtn.addEventListener('click', () => {
-            console.log('👆 КЛИК по кнопке звука!');
             soundEnabled = !soundEnabled;
-            
             if (soundEnabled) {
                 const ok = initAudio();
                 if (ok) {
                     soundToggleBtn.textContent = '🔊 Звук включен';
                     soundToggleBtn.classList.add('active');
                     setTimeout(() => playTone(440, 0.3, 'sine'), 100);
-                    console.log('✅ ЗВУК ВКЛЮЧЕН');
                 } else {
                     soundEnabled = false;
                     alert('Не удалось инициализировать звук');
@@ -140,19 +97,13 @@ function initManager() {
             } else {
                 soundToggleBtn.textContent = '🔇 Звук выключен';
                 soundToggleBtn.classList.remove('active');
-                console.log('🔇 Звук выключен');
             }
         });
-        console.log('✅ Обработчик клика на кнопку звука установлен');
-    } else {
-        console.error('❌ Кнопка звука не найдена в DOM!');
     }
-    
+
     // ============================================
     // 📋 РАБОТА СО СТОЛАМИ
     // ============================================
-    console.log('📋 Инициализация столов...');
-    
     function defaultTable(key) {
         const id = key === 'table_final' ? 'final' : parseInt(key.split('_')[1]);
         return {
@@ -164,13 +115,15 @@ function initManager() {
             sitOpen: [false, false, false, false, false, false, false, false, false]
         };
     }
-    
+
     function createTableCard(tableId, tableData) {
         const card = document.createElement('div');
         card.className = `table-card active ${tableId === 'final' ? 'final' : ''}`;
         card.id = `table-${tableId}`;
+
         const tableTitle = tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`;
         const sitOpen = tableData.sitOpen || [];
+
         card.innerHTML = `
             <div class="table-header">
                 <div class="table-title">${tableTitle}</div>
@@ -204,7 +157,7 @@ function initManager() {
         `;
         return card;
     }
-    
+
     function renderTables(tables) {
         tablesGrid.innerHTML = '';
         const activeTables = [];
@@ -230,7 +183,7 @@ function initManager() {
         attachSeatButtonListeners();
         updateSummary(tables);
     }
-    
+
     function attachSeatButtonListeners() {
         document.querySelectorAll('.seat-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -243,7 +196,7 @@ function initManager() {
             });
         });
     }
-    
+
     function ensureTablesExist(tables) {
         ALL_TABLE_KEYS.forEach(key => {
             if (!tables[key]) {
@@ -251,7 +204,7 @@ function initManager() {
             }
         });
     }
-    
+
     function detectAndPlaySounds(newTables) {
         ALL_TABLE_KEYS.forEach(tableKey => {
             const oldData = previousTables[tableKey] || {};
@@ -280,7 +233,10 @@ function initManager() {
         });
         previousTables = JSON.parse(JSON.stringify(newTables));
     }
-    
+
+    // ============================================
+    // 📊 СВОДКА
+    // ============================================
     function updateSummary(tables) {
         let active = 0;
         ALL_TABLE_KEYS.forEach(key => {
@@ -288,7 +244,7 @@ function initManager() {
         });
         activeShiftsEl.textContent = active;
     }
-    
+
     function isToday(iso) {
         if (!iso) return false;
         const d = new Date(iso);
@@ -297,24 +253,132 @@ function initManager() {
                d.getMonth() === now.getMonth() &&
                d.getDate() === now.getDate();
     }
-    
+
     function fmt(iso) {
         if (!iso) return '—';
         const d = new Date(iso);
         return `${d.toLocaleDateString('ru-RU')} ${d.toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'})}`;
     }
-    
+
+    // ============================================
+    // 🔍 ФИЛЬТРЫ
+    // ============================================
+    const currentFilters = {
+        dealer: '',
+        table: '',
+        dateFrom: '',
+        dateTo: ''
+    };
+
+    function initFilters() {
+        const filterDealer = document.getElementById('filterDealer');
+        const filterTable = document.getElementById('filterTable');
+        const filterDateFrom = document.getElementById('filterDateFrom');
+        const filterDateTo = document.getElementById('filterDateTo');
+        const resetFiltersBtn = document.getElementById('resetFilters');
+
+        filterDealer.addEventListener('change', (e) => {
+            currentFilters.dealer = e.target.value;
+            renderHistory(currentShifts);
+        });
+
+        filterTable.addEventListener('change', (e) => {
+            currentFilters.table = e.target.value;
+            renderHistory(currentShifts);
+        });
+
+        filterDateFrom.addEventListener('change', (e) => {
+            currentFilters.dateFrom = e.target.value;
+            renderHistory(currentShifts);
+        });
+
+        filterDateTo.addEventListener('change', (e) => {
+            currentFilters.dateTo = e.target.value;
+            renderHistory(currentShifts);
+        });
+
+        resetFiltersBtn.addEventListener('click', () => {
+            currentFilters.dealer = '';
+            currentFilters.table = '';
+            currentFilters.dateFrom = '';
+            currentFilters.dateTo = '';
+            filterDealer.value = '';
+            filterTable.value = '';
+            filterDateFrom.value = '';
+            filterDateTo.value = '';
+            renderHistory(currentShifts);
+        });
+    }
+
+    function updateDealerFilter(shifts) {
+        const filterDealer = document.getElementById('filterDealer');
+        const currentDealers = new Set();
+        if (shifts) {
+            Object.values(shifts).forEach(s => {
+                if (s.dealer) currentDealers.add(s.dealer);
+            });
+        }
+        const currentValue = filterDealer.value;
+        filterDealer.innerHTML = '<option value="">Все дилеры</option>';
+        Array.from(currentDealers).sort().forEach(dealer => {
+            const option = document.createElement('option');
+            option.value = dealer;
+            option.textContent = dealer;
+            filterDealer.appendChild(option);
+        });
+        filterDealer.value = currentValue;
+    }
+
+    function applyFilters(shifts) {
+        if (!shifts) return [];
+        let rows = Object.entries(shifts).map(([id, s]) => ({ id, ...s }));
+
+        if (currentFilters.dealer) {
+            rows = rows.filter(s => s.dealer === currentFilters.dealer);
+        }
+        if (currentFilters.table) {
+            rows = rows.filter(s => s.tableId === currentFilters.table);
+        }
+        if (currentFilters.dateFrom) {
+            const fromDate = new Date(currentFilters.dateFrom);
+            rows = rows.filter(s => {
+                if (!s.endTime) return false;
+                return new Date(s.endTime) >= fromDate;
+            });
+        }
+        if (currentFilters.dateTo) {
+            const toDate = new Date(currentFilters.dateTo);
+            toDate.setHours(23, 59, 59, 999);
+            rows = rows.filter(s => {
+                if (!s.endTime) return false;
+                return new Date(s.endTime) <= toDate;
+            });
+        }
+
+        rows.sort((a, b) => new Date(b.endTime) - new Date(a.endTime));
+        return rows;
+    }
+
+    // ============================================
+    // 📜 ИСТОРИЯ СМЕН
+    // ============================================
     function renderHistory(shifts) {
-        if (!shifts || Object.keys(shifts).length === 0) {
-            historyBody.innerHTML = '<tr><td colspan="6" class="placeholder">История пуста</td></tr>';
+        updateDealerFilter(shifts);
+
+        const allRows = shifts ? Object.entries(shifts).map(([id, s]) => ({ id, ...s })) : [];
+        const filteredRows = applyFilters(shifts);
+
+        document.getElementById('totalCount').textContent = allRows.length;
+        document.getElementById('filteredCount').textContent = filteredRows.length;
+
+        if (filteredRows.length === 0) {
+            historyBody.innerHTML = '<tr><td colspan="7" class="placeholder">Нет записей по выбранным фильтрам</td></tr>';
             todayDealsEl.textContent = 0;
             todayShiftsEl.textContent = 0;
             return;
         }
-        const rows = Object.entries(shifts)
-            .map(([id, s]) => ({ id, ...s }))
-            .sort((a, b) => new Date(b.endTime) - new Date(a.endTime));
-        historyBody.innerHTML = rows.map(s => `
+
+        historyBody.innerHTML = filteredRows.map(s => `
             <tr>
                 <td>${s.dealer || '—'}</td>
                 <td>${s.tableTitle || '—'}</td>
@@ -322,21 +386,47 @@ function initManager() {
                 <td>${fmt(s.endTime)}</td>
                 <td>${s.durationMinutes ?? '—'}</td>
                 <td>${s.dealsCount ?? 0}</td>
+                <td>
+                    <button class="btn-delete" data-id="${s.id}">🗑 Удалить</button>
+                </td>
             </tr>
         `).join('');
-        const today = rows.filter(s => isToday(s.endTime));
+
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', () => {
+                deleteShiftRecord(btn.dataset.id);
+            });
+        });
+
+        const today = filteredRows.filter(s => isToday(s.endTime));
         const dealsToday = today.reduce((sum, s) => sum + (s.dealsCount || 0), 0);
         todayDealsEl.textContent = dealsToday;
         todayShiftsEl.textContent = today.length;
     }
-    
+
+    function deleteShiftRecord(recordId) {
+        if (!confirm('Вы уверены, что хотите удалить эту запись? Это действие нельзя отменить.')) {
+            return;
+        }
+        database.ref(`shifts/${recordId}`).remove()
+            .then(() => console.log('✅ Запись удалена:', recordId))
+            .catch((error) => {
+                console.error('❌ Ошибка удаления:', error);
+                alert('Ошибка при удалении записи');
+            });
+    }
+
+    // ============================================
+    // ⬇ ЭКСПОРТ CSV
+    // ============================================
     exportCsvBtn.addEventListener('click', () => {
-        if (!currentShifts) {
+        const filteredRows = applyFilters(currentShifts);
+        if (filteredRows.length === 0) {
             alert('Нет данных для экспорта');
             return;
         }
         const rows = [['Дилер','Стол','Начало','Конец','Длит. мин','Раздач']];
-        Object.values(currentShifts).forEach(s => {
+        filteredRows.forEach(s => {
             rows.push([
                 s.dealer || '',
                 s.tableTitle || '',
@@ -350,17 +440,14 @@ function initManager() {
         const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);
-        link.download = `shifts_${new Date().toISOString().slice(0,10)}.csv`;
+        link.download = `shifts_${new Date().toISOString().slice(0,10)}${currentFilters.dealer ? '_' + currentFilters.dealer : ''}.csv`;
         link.click();
     });
-    
+
     // ============================================
     // 🔥 FIREBASE LISTENERS
     // ============================================
-    console.log('🔥 Подключение к Firebase...');
-    
     database.ref('tables').on('value', (snapshot) => {
-        console.log('📊 Получены данные tables');
         const tables = snapshot.val() || {};
         ensureTablesExist(tables);
         if (Object.keys(previousTables).length > 0) {
@@ -370,13 +457,16 @@ function initManager() {
         }
         renderTables(tables);
     });
-    
+
     database.ref('shifts').on('value', (snapshot) => {
-        console.log('📜 Получены данные shifts');
         currentShifts = snapshot.val();
+        if (!filtersInitialized) {
+            initFilters();
+            filtersInitialized = true;
+        }
         renderHistory(currentShifts);
     });
-    
+
     database.ref('.info/connected').on('value', (snapshot) => {
         if (snapshot.val() === true) {
             statusDot.classList.remove('disconnected');
@@ -386,6 +476,17 @@ function initManager() {
             statusText.textContent = 'Нет соединения';
         }
     });
-    
+
+    // ============================================
+    // 🚪 ВЫХОД
+    // ============================================
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        firebase.auth().signOut().then(() => {
+            window.location.href = 'login.html';
+        }).catch((error) => {
+            console.error('Ошибка выхода:', error);
+        });
+    });
+
     console.log('✅ manager.js полностью инициализирован');
-}
+});
