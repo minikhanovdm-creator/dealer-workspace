@@ -109,39 +109,54 @@ sitOpenButtons.forEach((btn, index) => {
 endShiftBtn.addEventListener('click', () => {
     if (!confirm('Вы уверены, что хотите завершить смену?')) return;
 
+    // Сначала получаем текущие данные
     database.ref(`tables/${tableKey}`).once('value').then((snap) => {
         const d = snap.val() || {};
+        
+        console.log('Данные перед завершением смены:', d);
 
-        // Пишем запись в историю только если реально была смена с дилером
-        if (d.dealer && d.shiftStarted) {
-            const startTime = d.shiftStartTime || new Date().toISOString();
-            const endTime = new Date().toISOString();
-            const durationMinutes = Math.max(
-                0,
-                Math.round((new Date(endTime) - new Date(startTime)) / 60000)
-            );
+        // Пишем запись в историю
+        const startTime = d.shiftStartTime || new Date().toISOString();
+        const endTime = new Date().toISOString();
+        const durationMinutes = Math.max(
+            0,
+            Math.round((new Date(endTime) - new Date(startTime)) / 60000)
+        );
 
-            database.ref('shifts').push({
-                dealer: d.dealer,
-                tableId: tableId,
-                tableTitle: tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`,
-                startTime: startTime,
-                endTime: endTime,
-                durationMinutes: durationMinutes,
-                dealsCount: d.dealsCount || 0
+        const shiftRecord = {
+            dealer: d.dealer || dealerName, // Используем имя из localStorage как запасной вариант
+            tableId: tableId,
+            tableTitle: tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`,
+            startTime: startTime,
+            endTime: endTime,
+            durationMinutes: durationMinutes,
+            dealsCount: d.dealsCount || 0
+        };
+
+        console.log('Записываем в историю:', shiftRecord);
+
+        // Записываем в историю
+        database.ref('shifts').push(shiftRecord).then(() => {
+            console.log('История записана успешно');
+            
+            // Теперь обнуляем текущий стол
+            return database.ref(`tables/${tableKey}`).update({
+                dealer: null,
+                shiftStarted: false,
+                shiftStartTime: null,
+                dealsCount: 0,
+                sitOpen: [false, false, false, false, false, false, false, false, false]
             });
-        }
-
-        // Теперь обнуляем текущий стол
-        database.ref(`tables/${tableKey}`).update({
-            dealer: null,
-            shiftStarted: false,
-            shiftStartTime: null,
-            dealsCount: 0,
-            sitOpen: [false, false, false, false, false, false, false, false, false]
         }).then(() => {
+            console.log('Стол обнулен');
             localStorage.clear();
             window.location.href = 'dealer.html';
+        }).catch((error) => {
+            console.error('Ошибка при завершении смены:', error);
+            alert('Произошла ошибка при завершении смены. Попробуйте ещё раз.');
         });
+    }).catch((error) => {
+        console.error('Ошибка получения данных стола:', error);
+        alert('Не удалось получить данные стола.');
     });
 });
