@@ -318,3 +318,65 @@ body {
         font-size: 10px;
     }
 }
+/* Покерный стол */
+.poker-table-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: radial-gradient(ellipse at center, #2d5016 0%, #1a3d0a 100%);
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+
+.poker-table-svg {
+    max-width: 100%;
+    height: auto;
+    filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+}
+
+.player-seat {
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.player-seat:hover circle {
+    fill: #e67e22;
+    transform: scale(1.1);
+}
+
+.player-seat.active circle {
+    fill: #e74c3c;
+    animation: pulse-seat 1.5s infinite;
+}
+
+@keyframes pulse-seat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+}
+
+.dealer-position {
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.dealer-position:hover circle {
+    fill: #229954;
+    transform: scale(1.1);
+}
+
+.dealer-position:active circle {
+    fill: #1e8449;
+    transform: scale(0.95);
+}
+
+/* Адаптивность для планшетов */
+@media (max-width: 768px) {
+    .poker-table-container {
+        padding: 10px;
+    }
+    
+    .poker-table-svg {
+        max-width: 100%;
+    }
+}
