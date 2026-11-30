@@ -29,19 +29,31 @@ startBtn.addEventListener('click', () => {
 
     const tableKey = selectedTable === 'final' ? 'table_final' : `table_${selectedTable}`;
     
-    // Сохраняем данные в localStorage
+    // Блокируем кнопку на время записи
+    startBtn.disabled = true;
+    startBtn.textContent = 'Подключение...';
+
+    // Сохраняем данные в localStorage СРАЗУ (до записи в Firebase)
     localStorage.setItem('dealerName', dealerName);
     localStorage.setItem('tableId', selectedTable);
 
-    // Записываем в Firebase
+    // Ждём завершения записи в Firebase
     database.ref(`tables/${tableKey}`).update({
         dealer: dealerName,
         shiftStarted: true,
         shiftStartTime: new Date().toISOString(),
         dealsCount: 0,
         sitOpen: [false, false, false, false, false, false, false, false, false]
+    }).then(() => {
+        // Только после успешной записи переходим на рабочее место
+        console.log('Смена успешно записана, переходим на workspace');
+        window.location.href = 'workspace.html';
+    }).catch((error) => {
+        console.error('Ошибка записи в Firebase:', error);
+        alert('Не удалось начать смену. Проверьте подключение к интернету.');
+        startBtn.disabled = false;
+        startBtn.textContent = 'Начать смену';
+        localStorage.removeItem('dealerName');
+        localStorage.removeItem('tableId');
     });
-
-    // Переходим на рабочее место
-    window.location.href = 'workspace.html';
 });
