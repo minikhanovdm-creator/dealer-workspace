@@ -3,7 +3,7 @@ const dealerName = localStorage.getItem('dealerName');
 const tableId = localStorage.getItem('tableId');
 
 if (!dealerName || !tableId) {
-    window.location.href = 'index.html';
+    window.location.href = 'dealer.html';
 }
 
 const tableKey = tableId === 'final' ? 'table_final' : `table_${tableId}`;
@@ -20,6 +20,7 @@ const sitOpenButtons = document.querySelectorAll('.sit-open-btn');
 // Расставляем кнопки по кругу
 function positionButtons() {
     const circle = document.querySelector('.sit-open-circle');
+    if (!circle) return;
     const radius = circle.offsetWidth / 2 - 50;
     const centerX = circle.offsetWidth / 2;
     const centerY = circle.offsetHeight / 2;
@@ -28,7 +29,6 @@ function positionButtons() {
         const angle = (index * 40 - 90) * (Math.PI / 180);
         const x = centerX + radius * Math.cos(angle) - btn.offsetWidth / 2;
         const y = centerY + radius * Math.sin(angle) - btn.offsetHeight / 2;
-        
         btn.style.left = `${x}px`;
         btn.style.top = `${y}px`;
     });
@@ -37,22 +37,23 @@ function positionButtons() {
 positionButtons();
 window.addEventListener('resize', positionButtons);
 
-// Слушаем изменения в Firebase
+// Слушаем изменения по своему столу
 database.ref(`tables/${tableKey}`).on('value', (snapshot) => {
     const data = snapshot.val();
-    if (data) {
-        dealsCountElement.textContent = data.dealsCount || 0;
-        
-        // Обновляем состояние кнопок sit open
-        if (data.sitOpen) {
-            sitOpenButtons.forEach((btn, index) => {
-                if (data.sitOpen[index]) {
-                    btn.classList.add('active');
-                } else {
-                    btn.classList.remove('active');
-                }
-            });
-        }
+    if (!data) return;
+
+    dealsCountElement.textContent = data.dealsCount || 0;
+
+    // Если смена где-то завершилась (например, менеджер или другой дилер) — выходим
+    if (!data.shiftStarted && localStorage.getItem('tableId')) {
+        localStorage.clear();
+        window.location.href = 'dealer.html';
+    }
+
+    if (data.sitOpen) {
+        sitOpenButtons.forEach((btn, index) => {
+            btn.classList.toggle('active', !!data.sitOpen[index]);
+        });
     }
 });
 
@@ -61,12 +62,9 @@ newDealBtn.addEventListener('click', () => {
     database.ref(`tables/${tableKey}/dealsCount`).transaction((currentCount) => {
         return (currentCount || 0) + 1;
     });
-    
-    // Визуальная обратная связь
+
     newDealBtn.style.transform = 'scale(0.95)';
-    setTimeout(() => {
-        newDealBtn.style.transform = 'scale(1)';
-    }, 100);
+    setTimeout(() => { newDealBtn.style.transform = 'scale(1)'; }, 100);
 });
 
 // Кнопки sit open
@@ -76,9 +74,34 @@ sitOpenButtons.forEach((btn, index) => {
     });
 });
 
-// Завершение смены
+// Завершение смены — СОХРАНЯЕМ ИСТОРИЮ, потом обнуляем стол
 endShiftBtn.addEventListener('click', () => {
-    if (confirm('Вы уверены, что хотите завершить смену?')) {
+    if (!confirm('Вы уверены, что хотите завершить смену?')) return;
+
+    database.ref(`tables/${tableKey}`).once('value').then((snap) => {
+        const d = snap.val() || {};
+
+        // Пишем запись в историю только если реально была смена с дилером
+        if (d.dealer && d.shiftStarted) {
+            const startTime = d.shiftStartTime || new Date().toISOString();
+            const endTime = new Date().toISOString();
+            const durationMinutes = Math.max(
+                0,
+                Math.round((new Date(endTime) - new Date(startTime)) / 60000)
+            );
+
+            database.ref('shifts').push({
+                dealer: d.dealer,
+                tableId: tableId,
+                tableTitle: tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`,
+                startTime: startTime,
+                endTime: endTime,
+                durationMinutes: durationMinutes,
+                dealsCount: d.dealsCount || 0
+            });
+        }
+
+        // Теперь обнуляем текущий стол
         database.ref(`tables/${tableKey}`).update({
             dealer: null,
             shiftStarted: false,
@@ -86,7 +109,8 @@ endShiftBtn.addEventListener('click', () => {
             dealsCount: 0,
             sitOpen: [false, false, false, false, false, false, false, false, false]
         });
+
         localStorage.clear();
-        window.location.href = 'index.html';
-    }
+        window.location.href = 'dealer.html';
+    });
 });
