@@ -323,16 +323,19 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 20px;
+    padding: 15px;
     background: radial-gradient(ellipse at center, #2d5016 0%, #1a3d0a 100%);
-    border-radius: 20px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    max-width: 620px;
+    margin: 0 auto;
 }
 
 .poker-table-svg {
-    max-width: 100%;
+    width: 100%;
     height: auto;
-    filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+    max-width: 600px;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.3));
 }
 
 .player-seat {
@@ -341,18 +344,21 @@ body {
 }
 
 .player-seat:hover circle {
-    fill: #e67e22;
-    transform: scale(1.1);
+    fill: #3a3a3a;
 }
 
-.player-seat.active circle {
+.player-seat.active circle:first-child {
     fill: #e74c3c;
     animation: pulse-seat 1.5s infinite;
 }
 
+.player-seat.active text {
+    fill: #fff;
+}
+
 @keyframes pulse-seat {
     0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.15); }
+    50% { transform: scale(1.1); }
 }
 
 .dealer-position {
@@ -362,7 +368,6 @@ body {
 
 .dealer-position:hover circle {
     fill: #229954;
-    transform: scale(1.1);
 }
 
 .dealer-position:active circle {
