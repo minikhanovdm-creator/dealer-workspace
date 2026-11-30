@@ -13,3 +13,5 @@ const firebaseConfig = {
 // Инициализация Firebase
 firebase.initializeApp(firebaseConfig);
 const database = firebase.database();
+// Инициализация Authentication
+const auth = firebase.auth();
