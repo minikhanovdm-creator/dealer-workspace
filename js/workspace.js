@@ -87,8 +87,18 @@ document.querySelectorAll('.player-seat').forEach((seat, index) => {
 
 // Завершение смены
 endShiftBtn.addEventListener('click', () => {
-    if (!confirm('Вы уверены, что хотите завершить смену?')) return;
+    console.log('=== НАЧАЛО ЗАВЕРШЕНИЯ СМЕНЫ ===');
+    console.log('dealerName:', dealerName);
+    console.log('tableId:', tableId);
+    console.log('tableKey:', tableKey);
+    
+    if (!confirm('Вы уверены, что хотите завершить смену?')) {
+        console.log('Пользователь отменил завершение смены');
+        return;
+    }
 
+    console.log('Получаем данные стола из Firebase...');
+    
     database.ref(`tables/${tableKey}`).once('value').then((snap) => {
         const d = snap.val() || {};
         
@@ -114,8 +124,9 @@ endShiftBtn.addEventListener('click', () => {
         console.log('Записываем в историю:', shiftRecord);
 
         database.ref('shifts').push(shiftRecord).then(() => {
-            console.log('История записана успешно');
+            console.log('✅ История записана успешно');
             
+            console.log('Обнуляем стол...');
             return database.ref(`tables/${tableKey}`).update({
                 dealer: null,
                 shiftStarted: false,
@@ -124,15 +135,16 @@ endShiftBtn.addEventListener('click', () => {
                 sitOpen: [false, false, false, false, false, false, false, false, false]
             });
         }).then(() => {
-            console.log('Стол обнулен');
+            console.log('✅ Стол обнулен');
+            console.log('Очищаем localStorage и переходим на dealer.html');
             localStorage.clear();
             window.location.href = 'dealer.html';
         }).catch((error) => {
-            console.error('Ошибка при завершении смены:', error);
+            console.error('❌ Ошибка при завершении смены:', error);
             alert('Произошла ошибка при завершении смены. Попробуйте ещё раз.');
         });
     }).catch((error) => {
-        console.error('Ошибка получения данных стола:', error);
+        console.error('❌ Ошибка получения данных стола:', error);
         alert('Не удалось получить данные стола.');
     });
 });
