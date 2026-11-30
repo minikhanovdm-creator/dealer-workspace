@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Рабочее место дилера</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
     <style>
         * {
             margin: 0;
@@ -32,8 +33,14 @@
 
         h1 {
             color: #2c3e50;
-            margin-bottom: 30px;
+            margin-bottom: 10px;
             font-size: 28px;
+        }
+
+        .user-info {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 30px;
         }
 
         .role-buttons {
@@ -74,15 +81,34 @@
         }
 
         .description {
-            color: #7f8c8d;
+            color: rgba(255,255,255,0.9);
             font-size: 14px;
             margin-top: 10px;
+            font-weight: normal;
+        }
+
+        .logout-btn {
+            margin-top: 30px;
+            padding: 12px 30px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
         }
     </style>
 </head>
 <body>
     <div class="container">
         <h1>Рабочее место дилера</h1>
+        <p class="user-info" id="userInfo">Загрузка...</p>
+        
         <div class="role-buttons">
             <a href="dealer.html" class="role-btn dealer">
                 👤 Я дилер
@@ -93,6 +119,21 @@
                 <div class="description">Панель управления столами</div>
             </a>
         </div>
+
+        <button class="logout-btn" onclick="logout()">🚪 Выйти из системы</button>
     </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js?v=10"></script>
+    <script src="js/auth.js?v=10"></script>
+    <script>
+        // Проверяем авторизацию
+        checkAuth(true).then((user) => {
+            if (user) {
+                document.getElementById('userInfo').textContent = `Вы вошли как: ${user.email}`;
+            }
+        });
+    </script>
 </body>
 </html>
