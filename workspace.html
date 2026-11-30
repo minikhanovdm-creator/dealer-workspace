@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Рабочее место дилера</title>
-    <link rel="stylesheet" href="css/style.css?v=3">
+    <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
     <div class="workspace-container">
@@ -26,83 +26,116 @@
 
         <main class="workspace-main">
             <div class="poker-table-container">
-                <svg class="poker-table-svg" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg">
-                    <!-- Внешний контур стола -->
-                    <ellipse cx="400" cy="250" rx="380" ry="230" fill="#1a5c2a" stroke="#8b4513" stroke-width="12"/>
+                <svg class="poker-table-svg" viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <!-- Градиент для сукна -->
+                        <radialGradient id="feltGradient" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" style="stop-color:#1a8a4a;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#0d5c2e;stop-opacity:1" />
+                        </radialGradient>
+                        
+                        <!-- Градиент для рамки -->
+                        <linearGradient id="railGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#3a3a3a;stop-opacity:1" />
+                            <stop offset="50%" style="stop-color:#1a1a1a;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#2a2a2a;stop-opacity:1" />
+                        </linearGradient>
+                        
+                        <!-- Тень -->
+                        <filter id="dropShadow">
+                            <feGaussianBlur in="SourceAlpha" stdDeviation="3"/>
+                            <feOffset dx="0" dy="2" result="offsetblur"/>
+                            <feComponentTransfer>
+                                <feFuncA type="linear" slope="0.3"/>
+                            </feComponentTransfer>
+                            <feMerge>
+                                <feMergeNode/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
                     
-                    <!-- Внутренняя область стола -->
-                    <ellipse cx="400" cy="250" rx="340" ry="190" fill="#0d3d1a" stroke="#654321" stroke-width="3"/>
+                    <!-- Внешняя рамка стола (чёрная кожа) -->
+                    <ellipse cx="300" cy="180" rx="290" ry="170" fill="url(#railGradient)" stroke="#0a0a0a" stroke-width="2" filter="url(#dropShadow)"/>
                     
-                    <!-- Линия разметки -->
-                    <ellipse cx="400" cy="250" rx="300" ry="150" fill="none" stroke="#2d7a3a" stroke-width="2" stroke-dasharray="10,5"/>
+                    <!-- Внутреннее сукно (зелёное) -->
+                    <ellipse cx="300" cy="180" rx="260" ry="145" fill="url(#feltGradient)" stroke="#0a3d1a" stroke-width="2"/>
                     
-                    <!-- Центральный логотип -->
-                    <text x="400" y="250" text-anchor="middle" fill="#ffd700" font-size="24" font-weight="bold" font-family="Georgia, serif">POKER</text>
+                    <!-- Лоток для фишек (декоративный, сверху) -->
+                    <rect x="220" y="60" width="160" height="35" rx="5" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="2"/>
+                    <rect x="225" y="65" width="150" height="25" rx="3" fill="#1a1a1a"/>
+                    <line x1="240" y1="70" x2="240" y2="85" stroke="#3a3a3a" stroke-width="2"/>
+                    <line x1="260" y1="70" x2="260" y2="85" stroke="#3a3a3a" stroke-width="2"/>
+                    <line x1="280" y1="70" x2="280" y2="85" stroke="#3a3a3a" stroke-width="2"/>
+                    <line x1="300" y1="70" x2="300" y2="85" stroke="#3a3a3a" stroke-width="2"/>
+                    <line x1="320" y1="70" x2="320" y2="85" stroke="#3a3a3a" stroke-width="2"/>
+                    <line x1="340" y1="70" x2="340" y2="85" stroke="#3a3a3a" stroke-width="2"/>
+                    <line x1="360" y1="70" x2="360" y2="85" stroke="#3a3a3a" stroke-width="2"/>
                     
-                    <!-- Места игроков (9 кнопок по периметру) -->
+                    <!-- Места игроков (9 держателей стаканов по периметру) -->
                     <!-- Верхняя часть: места 1, 2, 3 -->
                     <g class="player-seat" data-seat="0">
-                        <circle cx="200" cy="80" r="35" fill="#f39c12" stroke="#fff" stroke-width="3"/>
-                        <text x="200" y="75" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">SIT</text>
-                        <text x="200" y="90" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">1</text>
+                        <circle cx="150" cy="45" r="22" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="2"/>
+                        <circle cx="150" cy="45" r="15" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+                        <text x="150" y="50" text-anchor="middle" fill="#f39c12" font-size="11" font-weight="bold">1</text>
                     </g>
                     
                     <g class="player-seat" data-seat="1">
-                        <circle cx="400" cy="60" r="35" fill="#f39c12" stroke="#fff" stroke-width="3"/>
-                        <text x="400" y="55" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">SIT</text>
-                        <text x="400" y="70" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">2</text>
+                        <circle cx="300" cy="30" r="22" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="2"/>
+                        <circle cx="300" cy="30" r="15" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+                        <text x="300" y="35" text-anchor="middle" fill="#f39c12" font-size="11" font-weight="bold">2</text>
                     </g>
                     
                     <g class="player-seat" data-seat="2">
-                        <circle cx="600" cy="80" r="35" fill="#f39c12" stroke="#fff" stroke-width="3"/>
-                        <text x="600" y="75" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">SIT</text>
-                        <text x="600" y="90" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">3</text>
+                        <circle cx="450" cy="45" r="22" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="2"/>
+                        <circle cx="450" cy="45" r="15" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+                        <text x="450" y="50" text-anchor="middle" fill="#f39c12" font-size="11" font-weight="bold">3</text>
                     </g>
                     
                     <!-- Правая сторона: места 4, 5 -->
                     <g class="player-seat" data-seat="3">
-                        <circle cx="720" cy="180" r="35" fill="#f39c12" stroke="#fff" stroke-width="3"/>
-                        <text x="720" y="175" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">SIT</text>
-                        <text x="720" y="190" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">4</text>
+                        <circle cx="540" cy="120" r="22" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="2"/>
+                        <circle cx="540" cy="120" r="15" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+                        <text x="540" y="125" text-anchor="middle" fill="#f39c12" font-size="11" font-weight="bold">4</text>
                     </g>
                     
                     <g class="player-seat" data-seat="4">
-                        <circle cx="720" cy="320" r="35" fill="#f39c12" stroke="#fff" stroke-width="3"/>
-                        <text x="720" y="315" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">SIT</text>
-                        <text x="720" y="330" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">5</text>
+                        <circle cx="540" cy="240" r="22" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="2"/>
+                        <circle cx="540" cy="240" r="15" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+                        <text x="540" y="245" text-anchor="middle" fill="#f39c12" font-size="11" font-weight="bold">5</text>
                     </g>
                     
                     <!-- Нижняя часть: места 6, 7, 8 -->
                     <g class="player-seat" data-seat="5">
-                        <circle cx="600" cy="420" r="35" fill="#f39c12" stroke="#fff" stroke-width="3"/>
-                        <text x="600" y="415" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">SIT</text>
-                        <text x="600" y="430" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">6</text>
+                        <circle cx="450" cy="315" r="22" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="2"/>
+                        <circle cx="450" cy="315" r="15" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+                        <text x="450" y="320" text-anchor="middle" fill="#f39c12" font-size="11" font-weight="bold">6</text>
                     </g>
                     
                     <g class="player-seat" data-seat="6">
-                        <circle cx="400" cy="440" r="35" fill="#f39c12" stroke="#fff" stroke-width="3"/>
-                        <text x="400" y="435" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">SIT</text>
-                        <text x="400" y="450" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">7</text>
+                        <circle cx="300" cy="330" r="22" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="2"/>
+                        <circle cx="300" cy="330" r="15" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+                        <text x="300" y="335" text-anchor="middle" fill="#f39c12" font-size="11" font-weight="bold">7</text>
                     </g>
                     
                     <g class="player-seat" data-seat="7">
-                        <circle cx="200" cy="420" r="35" fill="#f39c12" stroke="#fff" stroke-width="3"/>
-                        <text x="200" y="415" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">SIT</text>
-                        <text x="200" y="430" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">8</text>
+                        <circle cx="150" cy="315" r="22" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="2"/>
+                        <circle cx="150" cy="315" r="15" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+                        <text x="150" y="320" text-anchor="middle" fill="#f39c12" font-size="11" font-weight="bold">8</text>
                     </g>
                     
                     <!-- Левая сторона: место 9 -->
                     <g class="player-seat" data-seat="8">
-                        <circle cx="80" cy="250" r="35" fill="#f39c12" stroke="#fff" stroke-width="3"/>
-                        <text x="80" y="245" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">SIT</text>
-                        <text x="80" y="260" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">9</text>
+                        <circle cx="60" cy="180" r="22" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="2"/>
+                        <circle cx="60" cy="180" r="15" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="1"/>
+                        <text x="60" y="185" text-anchor="middle" fill="#f39c12" font-size="11" font-weight="bold">9</text>
                     </g>
                     
-                    <!-- Место дилера (внизу по центру) -->
+                    <!-- Кнопка дилера (внизу по центру, на сукне) -->
                     <g class="dealer-position" id="dealerBtn">
-                        <circle cx="400" cy="480" r="50" fill="#27ae60" stroke="#fff" stroke-width="4"/>
-                        <text x="400" y="475" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">НОВАЯ</text>
-                        <text x="400" y="490" text-anchor="middle" fill="#fff" font-size="14" font-weight="bold">РАЗДАЧА</text>
+                        <circle cx="300" cy="260" r="35" fill="#27ae60" stroke="#fff" stroke-width="3" filter="url(#dropShadow)"/>
+                        <text x="300" y="255" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">НОВАЯ</text>
+                        <text x="300" y="270" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">РАЗДАЧА</text>
                     </g>
                 </svg>
             </div>
@@ -117,7 +150,7 @@
     
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-    <script src="js/firebase-config.js?v=3"></script>
-    <script src="js/workspace.js?v=3"></script>
+    <script src="js/firebase-config.js?v=4"></script>
+    <script src="js/workspace.js?v=4"></script>
 </body>
 </html>
