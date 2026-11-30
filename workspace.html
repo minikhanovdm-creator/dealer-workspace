@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рабочее место дилера</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="workspace-container">
+        <header class="workspace-header">
+            <div class="header-info">
+                <h2>Стол: <span id="tableNumber"></span></h2>
+                <p>Дилер: <span id="dealerName"></span></p>
+            </div>
+            <div class="header-stats">
+                <div class="stat-box">
+                    <div class="stat-label">Раздач за смену</div>
+                    <div class="stat-value" id="dealsCount">0</div>
+                </div>
+            </div>
+        </header>
+
+        <main class="workspace-main">
+            <div class="controls-section">
+                <button id="newDealBtn" class="btn-large btn-success">
+                    Новая раздача
+                </button>
+            </div>
+
+            <div class="sit-open-section">
+                <h3>Позиции за столом</h3>
+                <div class="sit-open-circle">
+                    <button class="sit-open-btn" data-seat="0">SIT OPEN</button>
+                    <button class="sit-open-btn" data-seat="1">SIT OPEN</button>
+                    <button class="sit-open-btn" data-seat="2">SIT OPEN</button>
+                    <button class="sit-open-btn" data-seat="3">SIT OPEN</button>
+                    <button class="sit-open-btn" data-seat="4">SIT OPEN</button>
+                    <button class="sit-open-btn" data-seat="5">SIT OPEN</button>
+                    <button class="sit-open-btn" data-seat="6">SIT OPEN</button>
+                    <button class="sit-open-btn" data-seat="7">SIT OPEN</button>
+                    <button class="sit-open-btn" data-seat="8">SIT OPEN</button>
+                </div>
+            </div>
+        </main>
+
+        <footer class="workspace-footer">
+            <button id="endShiftBtn" class="btn-large btn-danger">
+                Завершить смену
+            </button>
+        </footer>
+    </div>
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/workspace.js"></script>
+</body>
+</html>
