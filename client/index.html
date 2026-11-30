@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рабочее место дилера - Вход</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <h1>Рабочее место дилера</h1>
+            <div class="form-group">
+                <label for="dealerName">Имя дилера:</label>
+                <input type="text" id="dealerName" placeholder="Введите ваше имя" required>
+            </div>
+            <div class="form-group">
+                <label>Выберите стол:</label>
+                <div class="table-grid">
+                    <button class="table-btn" data-table="1">Стол 1</button>
+                    <button class="table-btn" data-table="2">Стол 2</button>
+                    <button class="table-btn" data-table="3">Стол 3</button>
+                    <button class="table-btn" data-table="4">Стол 4</button>
+                    <button class="table-btn" data-table="5">Стол 5</button>
+                    <button class="table-btn" data-table="6">Стол 6</button>
+                    <button class="table-btn" data-table="7">Стол 7</button>
+                    <button class="table-btn" data-table="8">Стол 8</button>
+                    <button class="table-btn" data-table="9">Стол 9</button>
+                    <button class="table-btn" data-table="10">Стол 10</button>
+                    <button class="table-btn" data-table="11">Стол 11</button>
+                    <button class="table-btn" data-table="12">Стол 12</button>
+                    <button class="table-btn final-table" data-table="final">Финальный стол</button>
+                </div>
+            </div>
+            <button id="startBtn" class="btn-primary" disabled>Начать смену</button>
+        </div>
+    </div>
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>
