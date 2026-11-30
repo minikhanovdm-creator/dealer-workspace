@@ -11,21 +11,23 @@
         <header class="manager-header">
             <h1>Панель управления - Рабочее место дилера</h1>
             <div class="connection-status" id="connectionStatus">
-                <span class="status-dot"></span>
-                <span class="status-text">Подключено</span>
+                <span class="status-dot disconnected"></span>
+                <span class="status-text">Подключение...</span>
             </div>
         </header>
 
         <main class="manager-main">
             <div class="tables-grid" id="tablesGrid">
-                <!-- Столы будут добавлены динамически -->
+                <p style="grid-column: 1/-1; text-align:center; color:#7f8c8d; padding:40px;">
+                    Загрузка столов...
+                </p>
             </div>
         </main>
     </div>
-    
+
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-    <script src="../js/firebase-config.js"></script>
+    <script src="js/firebase-config.js"></script>
     <script src="js/manager.js"></script>
 </body>
-<!-- </html> -->
+</html>
