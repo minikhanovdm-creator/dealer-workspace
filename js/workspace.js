@@ -13,29 +13,7 @@ document.getElementById('dealerName').textContent = dealerName;
 document.getElementById('tableNumber').textContent = tableId === 'final' ? 'Финальный' : tableId;
 
 const dealsCountElement = document.getElementById('dealsCount');
-const newDealBtn = document.getElementById('newDealBtn');
 const endShiftBtn = document.getElementById('endShiftBtn');
-const sitOpenButtons = document.querySelectorAll('.sit-open-btn');
-
-// Расставляем кнопки по кругу
-function positionButtons() {
-    const circle = document.querySelector('.sit-open-circle');
-    if (!circle) return;
-    const radius = circle.offsetWidth / 2 - 50;
-    const centerX = circle.offsetWidth / 2;
-    const centerY = circle.offsetHeight / 2;
-
-    sitOpenButtons.forEach((btn, index) => {
-        const angle = (index * 40 - 90) * (Math.PI / 180);
-        const x = centerX + radius * Math.cos(angle) - btn.offsetWidth / 2;
-        const y = centerY + radius * Math.sin(angle) - btn.offsetHeight / 2;
-        btn.style.left = `${x}px`;
-        btn.style.top = `${y}px`;
-    });
-}
-
-positionButtons();
-window.addEventListener('resize', positionButtons);
 
 // Флаг: данные загружены
 let dataLoaded = false;
@@ -44,7 +22,6 @@ let dataLoaded = false;
 database.ref(`tables/${tableKey}`).on('value', (snapshot) => {
     const data = snapshot.val();
     
-    // Если данных нет — ждём (возможно, login.js ещё не записал)
     if (!data) {
         console.log('Данные стола ещё не загружены, ждём...');
         return;
@@ -55,19 +32,18 @@ database.ref(`tables/${tableKey}`).on('value', (snapshot) => {
 
     dealsCountElement.textContent = data.dealsCount || 0;
 
-    // Обновляем состояние кнопок sit open
+    // Обновляем состояние кнопок sit open (места игроков)
     if (data.sitOpen) {
-        sitOpenButtons.forEach((btn, index) => {
-            btn.classList.toggle('active', !!data.sitOpen[index]);
+        document.querySelectorAll('.player-seat').forEach((seat, index) => {
+            seat.classList.toggle('active', !!data.sitOpen[index]);
         });
     }
 });
 
-// Таймаут: если данные не загрузились за 10 секунд — показываем предупреждение
+// Таймаут: если данные не загрузились за 10 секунд
 setTimeout(() => {
     if (!dataLoaded) {
         console.warn('Данные не загружены за 10 секунд');
-        // Не редиректим, просто показываем сообщение
         const header = document.querySelector('.header-info');
         if (header) {
             const warning = document.createElement('p');
@@ -79,8 +55,8 @@ setTimeout(() => {
     }
 }, 10000);
 
-// Новая раздача
-newDealBtn.addEventListener('click', () => {
+// Кнопка дилера (новая раздача)
+document.getElementById('dealerBtn').addEventListener('click', () => {
     if (!dataLoaded) {
         alert('Данные ещё не загружены. Подождите несколько секунд.');
         return;
@@ -90,13 +66,17 @@ newDealBtn.addEventListener('click', () => {
         return (currentCount || 0) + 1;
     });
 
-    newDealBtn.style.transform = 'scale(0.95)';
-    setTimeout(() => { newDealBtn.style.transform = 'scale(1)'; }, 100);
+    // Визуальная обратная связь
+    const dealerCircle = document.querySelector('#dealerBtn circle');
+    dealerCircle.style.fill = '#1e8449';
+    setTimeout(() => {
+        dealerCircle.style.fill = '#27ae60';
+    }, 200);
 });
 
-// Кнопки sit open
-sitOpenButtons.forEach((btn, index) => {
-    btn.addEventListener('click', () => {
+// Кнопки SIT OPEN (места игроков)
+document.querySelectorAll('.player-seat').forEach((seat, index) => {
+    seat.addEventListener('click', () => {
         if (!dataLoaded) {
             alert('Данные ещё не загружены. Подождите несколько секунд.');
             return;
@@ -105,17 +85,15 @@ sitOpenButtons.forEach((btn, index) => {
     });
 });
 
-// Завершение смены — СОХРАНЯЕМ ИСТОРИЮ, потом обнуляем стол
+// Завершение смены
 endShiftBtn.addEventListener('click', () => {
     if (!confirm('Вы уверены, что хотите завершить смену?')) return;
 
-    // Сначала получаем текущие данные
     database.ref(`tables/${tableKey}`).once('value').then((snap) => {
         const d = snap.val() || {};
         
         console.log('Данные перед завершением смены:', d);
 
-        // Пишем запись в историю
         const startTime = d.shiftStartTime || new Date().toISOString();
         const endTime = new Date().toISOString();
         const durationMinutes = Math.max(
@@ -124,7 +102,7 @@ endShiftBtn.addEventListener('click', () => {
         );
 
         const shiftRecord = {
-            dealer: d.dealer || dealerName, // Используем имя из localStorage как запасной вариант
+            dealer: d.dealer || dealerName,
             tableId: tableId,
             tableTitle: tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`,
             startTime: startTime,
@@ -135,11 +113,9 @@ endShiftBtn.addEventListener('click', () => {
 
         console.log('Записываем в историю:', shiftRecord);
 
-        // Записываем в историю
         database.ref('shifts').push(shiftRecord).then(() => {
             console.log('История записана успешно');
             
-            // Теперь обнуляем текущий стол
             return database.ref(`tables/${tableKey}`).update({
                 dealer: null,
                 shiftStarted: false,
