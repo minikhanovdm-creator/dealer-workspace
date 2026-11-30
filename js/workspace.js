@@ -44,12 +44,7 @@ database.ref(`tables/${tableKey}`).on('value', (snapshot) => {
 
     dealsCountElement.textContent = data.dealsCount || 0;
 
-    // Если смена где-то завершилась (например, менеджер или другой дилер) — выходим
-    if (!data.shiftStarted && localStorage.getItem('tableId')) {
-        localStorage.clear();
-        window.location.href = 'dealer.html';
-    }
-
+    // Обновляем состояние кнопок sit open
     if (data.sitOpen) {
         sitOpenButtons.forEach((btn, index) => {
             btn.classList.toggle('active', !!data.sitOpen[index]);
