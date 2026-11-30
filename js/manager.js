@@ -12,6 +12,86 @@ const ALL_TABLE_KEYS = [];
 for (let i = 1; i <= 12; i++) ALL_TABLE_KEYS.push(`table_${i}`);
 ALL_TABLE_KEYS.push('table_final');
 
+let tablesData = {};
+let currentShifts = null;
+let previousTables = {}; // Для отслеживания изменений
+
+// ============================================
+// 🔊 ЗВУКОВЫЕ УВЕДОМЛЕНИЯ
+// ============================================
+let soundEnabled = false;
+let audioContext = null;
+
+function initAudio() {
+    if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    // Разблокировать AudioContext после пользовательского действия
+    if (audioContext.state === 'suspended') {
+        audioContext.resume();
+    }
+}
+
+function playTone(frequency, duration, type = 'sine', delay = 0) {
+    if (!soundEnabled || !audioContext) return;
+
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime + delay);
+
+    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime + delay);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + delay + duration);
+
+    oscillator.start(audioContext.currentTime + delay);
+    oscillator.stop(audioContext.currentTime + delay + duration);
+}
+
+// Сигнал SIT OPEN — двойной тревожный
+function playSitOpenSound() {
+    playTone(880, 0.15, 'square', 0);
+    playTone(660, 0.15, 'square', 0.15);
+}
+
+// Начало смены — восходящий тон
+function playShiftStartSound() {
+    playTone(523, 0.1, 'sine', 0);
+    playTone(659, 0.1, 'sine', 0.1);
+    playTone(784, 0.2, 'sine', 0.2);
+}
+
+// Конец смены — нисходящий тон
+function playShiftEndSound() {
+    playTone(784, 0.1, 'sine', 0);
+    playTone(659, 0.1, 'sine', 0.1);
+    playTone(523, 0.2, 'sine', 0.2);
+}
+
+// Переключатель звука
+const soundToggleBtn = document.getElementById('soundToggle');
+soundToggleBtn.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+
+    if (soundEnabled) {
+        initAudio();
+        soundToggleBtn.textContent = '🔊 Звук включен';
+        soundToggleBtn.classList.add('active');
+        // Тестовый сигнал
+        playTone(440, 0.2, 'sine');
+    } else {
+        soundToggleBtn.textContent = '🔇 Звук выключен';
+        soundToggleBtn.classList.remove('active');
+    }
+});
+
+// ============================================
+// 📋 РАБОТА СО СТОЛАМИ
+// ============================================
+
 function defaultTable(key) {
     const id = key === 'table_final' ? 'final' : parseInt(key.split('_')[1]);
     return {
@@ -27,7 +107,7 @@ function defaultTable(key) {
 // Создание карточки стола
 function createTableCard(tableId, tableData) {
     const card = document.createElement('div');
-    card.className = `table-card ${tableData.shiftStarted ? 'active' : ''} ${tableId === 'final' ? 'final' : ''}`;
+    card.className = `table-card active ${tableId === 'final' ? 'final' : ''}`;
     card.id = `table-${tableId}`;
 
     const tableTitle = tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`;
@@ -36,9 +116,7 @@ function createTableCard(tableId, tableData) {
     card.innerHTML = `
         <div class="table-header">
             <div class="table-title">${tableTitle}</div>
-            <div class="table-status ${tableData.shiftStarted ? 'active' : 'inactive'}">
-                ${tableData.shiftStarted ? 'Активен' : 'Неактивен'}
-            </div>
+            <div class="table-status active">Активен</div>
         </div>
         <div class="table-info">
             <div class="info-row">
@@ -69,12 +147,11 @@ function createTableCard(tableId, tableData) {
     return card;
 }
 
+// Отрисовка только АКТИВНЫХ столов
 function renderTables(tables) {
     tablesGrid.innerHTML = '';
 
-    // Собираем только активные столы
     const activeTables = [];
-    
     ALL_TABLE_KEYS.forEach(tableKey => {
         const tableData = tables[tableKey];
         if (tableData && tableData.shiftStarted) {
@@ -83,18 +160,15 @@ function renderTables(tables) {
         }
     });
 
-    // Если нет активных столов
     if (activeTables.length === 0) {
         tablesGrid.innerHTML = '<p class="placeholder">Нет активных смен</p>';
     } else {
-        // Сортируем по номеру стола
         activeTables.sort((a, b) => {
             if (a.tableId === 'final') return 1;
             if (b.tableId === 'final') return -1;
             return parseInt(a.tableId) - parseInt(b.tableId);
         });
 
-        // Рендерим только активные
         activeTables.forEach(({ tableId, tableData }) => {
             tablesGrid.appendChild(createTableCard(tableId, tableData));
         });
@@ -104,6 +178,7 @@ function renderTables(tables) {
     updateSummary(tables);
 }
 
+// Обработчики сброса SIT OPEN
 function attachSeatButtonListeners() {
     document.querySelectorAll('.seat-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -118,13 +193,66 @@ function attachSeatButtonListeners() {
     });
 }
 
-// Создаём недостающие столы (не перезаписываем существующие)
+// Инициализация недостающих столов в Firebase
 function ensureTablesExist(tables) {
     ALL_TABLE_KEYS.forEach(key => {
         if (!tables[key]) {
             database.ref(`tables/${key}`).set(defaultTable(key));
         }
     });
+}
+
+// ============================================
+// 🔔 СРАВНЕНИЕ СОСТОЯНИЙ И ЗВУКИ
+// ============================================
+function detectAndPlaySounds(newTables) {
+    // Проверяем каждый стол на изменения
+    ALL_TABLE_KEYS.forEach(tableKey => {
+        const oldData = previousTables[tableKey] || {};
+        const newData = newTables[tableKey] || {};
+
+        // Начало смены: было false, стало true
+        if (!oldData.shiftStarted && newData.shiftStarted) {
+            playShiftStartSound();
+        }
+
+        // Конец смены: было true, стало false
+        if (oldData.shiftStarted && !newData.shiftStarted) {
+            playShiftEndSound();
+        }
+
+        // SIT OPEN: было false, стало true
+        if (newData.sitOpen && oldData.sitOpen) {
+            const tableId = tableKey === 'table_final' ? 'final' : tableKey.split('_')[1];
+            newData.sitOpen.forEach((isOpen, index) => {
+                const wasOpen = oldData.sitOpen[index];
+                if (!wasOpen && isOpen) {
+                    playSitOpenSound();
+                    // Мигание карточки
+                    const card = document.getElementById(`table-${tableId}`);
+                    if (card) {
+                        card.classList.remove('flash');
+                        void card.offsetWidth; // перезапуск анимации
+                        card.classList.add('flash');
+                    }
+                }
+            });
+        }
+    });
+
+    // Сохраняем текущее состояние как предыдущее
+    previousTables = JSON.parse(JSON.stringify(newTables));
+}
+
+// ============================================
+// 📊 СВОДКА
+// ============================================
+function updateSummary(tables) {
+    let active = 0;
+    ALL_TABLE_KEYS.forEach(key => {
+        if (tables[key] && tables[key].shiftStarted) active++;
+    });
+    activeShiftsEl.textContent = active;
 }
 
 function isToday(iso) {
@@ -136,21 +264,15 @@ function isToday(iso) {
            d.getDate() === now.getDate();
 }
 
-function updateSummary(tables) {
-    let active = 0;
-    ALL_TABLE_KEYS.forEach(key => {
-        if (tables[key] && tables[key].shiftStarted) active++;
-    });
-    activeShiftsEl.textContent = active;
-}
-
-// Формат времени для таблицы
 function fmt(iso) {
     if (!iso) return '—';
     const d = new Date(iso);
     return `${d.toLocaleDateString('ru-RU')} ${d.toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'})}`;
 }
 
+// ============================================
+// 📜 ИСТОРИЯ СМЕН
+// ============================================
 function renderHistory(shifts) {
     if (!shifts || Object.keys(shifts).length === 0) {
         historyBody.innerHTML = '<tr><td colspan="6" class="placeholder">История пуста</td></tr>';
@@ -159,7 +281,6 @@ function renderHistory(shifts) {
         return;
     }
 
-    // Сортируем по времени окончания (новые сверху)
     const rows = Object.entries(shifts)
         .map(([id, s]) => ({ id, ...s }))
         .sort((a, b) => new Date(b.endTime) - new Date(a.endTime));
@@ -175,17 +296,21 @@ function renderHistory(shifts) {
         </tr>
     `).join('');
 
-    // Сводка за сегодня
     const today = rows.filter(s => isToday(s.endTime));
     const dealsToday = today.reduce((sum, s) => sum + (s.dealsCount || 0), 0);
     todayDealsEl.textContent = dealsToday;
     todayShiftsEl.textContent = today.length;
 }
 
-// Экспорт истории в CSV (для дальнейшего анализа)
+// Экспорт CSV
 exportCsvBtn.addEventListener('click', () => {
+    if (!currentShifts) {
+        alert('Нет данных для экспорта');
+        return;
+    }
+
     const rows = [['Дилер','Стол','Начало','Конец','Длит. мин','Раздач']];
-    Object.values(currentShifts || {}).forEach(s => {
+    Object.values(currentShifts).forEach(s => {
         rows.push([
             s.dealer || '',
             s.tableTitle || '',
@@ -204,12 +329,22 @@ exportCsvBtn.addEventListener('click', () => {
     link.click();
 });
 
-let currentShifts = null;
+// ============================================
+// 🔥 FIREBASE LISTENERS
+// ============================================
 
 // Слушаем столы
 database.ref('tables').on('value', (snapshot) => {
     const tables = snapshot.val() || {};
     ensureTablesExist(tables);
+
+    // Проверяем изменения для звуков (только если уже было предыдущее состояние)
+    if (Object.keys(previousTables).length > 0) {
+        detectAndPlaySounds(tables);
+    } else {
+        previousTables = JSON.parse(JSON.stringify(tables));
+    }
+
     renderTables(tables);
 });
 
@@ -219,7 +354,7 @@ database.ref('shifts').on('value', (snapshot) => {
     renderHistory(currentShifts);
 });
 
-// Реальный статус подключения
+// Статус подключения
 database.ref('.info/connected').on('value', (snapshot) => {
     if (snapshot.val() === true) {
         statusDot.classList.remove('disconnected');
@@ -229,3 +364,14 @@ database.ref('.info/connected').on('value', (snapshot) => {
         statusText.textContent = 'Нет соединения';
     }
 });
+
+// ============================================
+// 🚪 ВЫХОД
+// ============================================
+function logout() {
+    firebase.auth().signOut().then(() => {
+        window.location.href = 'login.html';
+    }).catch((error) => {
+        console.error('Ошибка выхода:', error);
+    });
+}
