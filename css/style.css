@@ -13,13 +13,13 @@
     --dark-bg: #34495e;
     --text-light: #ffffff;
     --text-dark: #2c3e50;
-    --border-radius: 12px;
+    --border-radius: 8px;
     --shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #f5f5f5;
+    background: #1a3d2a;
     min-height: 100vh;
     color: var(--text-dark);
     overflow: hidden;
@@ -33,27 +33,26 @@ body {
     overflow: hidden;
 }
 
-/* Хедер */
 .workspace-header {
     background: white;
-    padding: 15px 20px;
+    padding: 10px 15px;
     box-shadow: var(--shadow);
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-shrink: 0;
-    z-index: 10;
+    min-height: 60px;
 }
 
 .header-info h2 {
     color: var(--primary-color);
-    margin-bottom: 5px;
-    font-size: 20px;
+    margin-bottom: 3px;
+    font-size: 18px;
 }
 
 .header-info p {
     color: #7f8c8d;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .header-stats {
@@ -63,177 +62,114 @@ body {
 
 .stat-box {
     text-align: center;
-    padding: 10px 20px;
+    padding: 8px 15px;
     background: var(--light-bg);
     border-radius: var(--border-radius);
 }
 
 .stat-label {
-    font-size: 12px;
+    font-size: 11px;
     color: #7f8c8d;
-    margin-bottom: 5px;
+    margin-bottom: 3px;
 }
 
 .stat-value {
-    font-size: 28px;
+    font-size: 24px;
     font-weight: 700;
     color: var(--primary-color);
 }
 
-/* Основная область */
 .workspace-main {
     flex: 1;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 20px;
-    overflow-y: auto;
-    background: #f5f5f5;
+    padding: 5px;
+    overflow: hidden;
+    background: #1a3d2a;
 }
 
-.controls-container {
+.poker-table-container {
     width: 100%;
-    max-width: 600px;
+    height: 100%;
     display: flex;
-    flex-direction: column;
-    gap: 30px;
+    justify-content: center;
+    align-items: center;
 }
 
-/* Кнопка новой раздачи */
-.btn-deal {
+.poker-table-svg {
     width: 100%;
-    padding: 40px;
-    font-size: 28px;
-    font-weight: 700;
-    background: var(--success-color);
-    color: white;
-    border: none;
-    border-radius: var(--border-radius);
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    display: block;
+}
+
+.player-seat {
     cursor: pointer;
-    transition: all 0.3s;
-    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+    transition: all 0.25s;
 }
 
-.btn-deal:hover {
-    background: #229954;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(39, 174, 96, 0.4);
+.player-seat:hover circle:first-child {
+    fill: #3a3a3a;
 }
 
-.btn-deal:active {
-    transform: translateY(0);
-    background: #1e8449;
-}
-
-/* Сетка кнопок мест */
-.seats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-}
-
-.seat-btn {
-    padding: 30px 20px;
-    font-size: 20px;
-    font-weight: 700;
-    background: white;
-    color: var(--warning-color);
-    border: 3px solid var(--warning-color);
-    border-radius: var(--border-radius);
-    cursor: pointer;
-    transition: all 0.3s;
-    box-shadow: var(--shadow);
-}
-
-.seat-btn:hover {
-    background: var(--warning-color);
-    color: white;
-    transform: translateY(-2px);
-}
-
-.seat-btn:active {
-    transform: translateY(0);
-}
-
-.seat-btn.active {
-    background: var(--danger-color);
-    color: white;
-    border-color: var(--danger-color);
+.player-seat.active circle:first-child {
+    fill: #e74c3c;
     animation: pulse-seat 1.5s infinite;
+}
+
+.player-seat.active text {
+    fill: #fff;
 }
 
 @keyframes pulse-seat {
     0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.05); }
+    50% { transform: scale(1.12); }
 }
 
-/* Футер */
+.dealer-position {
+    cursor: pointer;
+    transition: all 0.25s;
+}
+
+.dealer-position:hover circle {
+    fill: #229954;
+}
+
+.dealer-position:active circle {
+    fill: #1e8449;
+}
+
 .workspace-footer {
     background: white;
-    padding: 15px 20px;
+    padding: 10px;
     box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
     display: flex;
     justify-content: center;
     flex-shrink: 0;
-    z-index: 10;
 }
 
-.btn-end-shift {
-    width: 100%;
-    max-width: 400px;
-    padding: 20px;
-    font-size: 20px;
+.btn-large {
+    padding: 15px 40px;
+    font-size: 18px;
     font-weight: 700;
-    background: var(--danger-color);
-    color: white;
     border: none;
     border-radius: var(--border-radius);
     cursor: pointer;
     transition: all 0.3s;
-    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 400px;
 }
 
-.btn-end-shift:hover {
+.btn-danger {
+    background: var(--danger-color);
+    color: white;
+}
+
+.btn-danger:hover {
     background: #c0392b;
-    transform: translateY(-2px);
-}
-
-.btn-end-shift:active {
-    transform: translateY(0);
-}
-
-/* Адаптивность */
-@media (max-width: 480px) {
-    .workspace-header {
-        padding: 10px 15px;
-    }
-
-    .header-info h2 {
-        font-size: 18px;
-    }
-
-    .header-info p {
-        font-size: 13px;
-    }
-
-    .stat-value {
-        font-size: 24px;
-    }
-
-    .btn-deal {
-        padding: 30px;
-        font-size: 24px;
-    }
-
-    .seat-btn {
-        padding: 25px 15px;
-        font-size: 18px;
-    }
-
-    .btn-end-shift {
-        padding: 18px;
-        font-size: 18px;
-    }
 }
 
 @media (max-width: 768px) {
