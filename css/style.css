@@ -21,7 +21,6 @@
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: #f5f5f5;
-    min-height: 100vh;
     color: var(--text-dark);
     overflow: hidden;
 }
@@ -29,7 +28,9 @@ body {
 .workspace-container {
     display: flex;
     flex-direction: column;
+    /* 100vh как запас, 100dvh перекрывает если поддерживается */
     height: 100vh;
+    height: 100dvh;
     width: 100vw;
     overflow: hidden;
 }
@@ -49,12 +50,12 @@ body {
 .header-info h2 {
     color: var(--primary-color);
     margin-bottom: 2px;
-    font-size: 18px;
+    font-size: 20px;
 }
 
 .header-info p {
     color: #7f8c8d;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .header-stats {
@@ -70,13 +71,13 @@ body {
 }
 
 .stat-label {
-    font-size: 11px;
+    font-size: 12px;
     color: #7f8c8d;
     margin-bottom: 2px;
 }
 
 .stat-value {
-    font-size: 24px;
+    font-size: 26px;
     font-weight: 700;
     color: var(--primary-color);
 }
@@ -88,7 +89,7 @@ body {
     flex-direction: column;
     padding: 10px;
     gap: 10px;
-    overflow-y: auto;
+    overflow: hidden;
     background: #f5f5f5;
     min-height: 0;
 }
@@ -97,7 +98,7 @@ body {
 .btn-deal {
     width: 100%;
     padding: 16px;
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 700;
     background: var(--success-color);
     color: white;
@@ -118,7 +119,7 @@ body {
     background: #1e8449;
 }
 
-/* Сетка мест — НЕ растягивается, кнопки квадратные */
+/* Сетка мест — квадратные кнопки, центрируется, не растягивается */
 .seats-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -126,6 +127,7 @@ body {
     align-self: center;
     width: 100%;
     max-width: 500px;
+    flex-shrink: 0;
 }
 
 .seat-btn {
@@ -153,13 +155,13 @@ body {
 }
 
 .seat-number {
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 700;
     letter-spacing: 0.5px;
 }
 
 .seat-player-name {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
     word-break: break-word;
     max-width: 100%;
@@ -206,10 +208,11 @@ body {
     50% { transform: scale(1.04); }
 }
 
-/* Футер — всегда внизу */
+/* Футер — всегда внизу, с учётом выреза/нав-бара */
 .workspace-footer {
     background: white;
     padding: 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
     box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
     display: flex;
     justify-content: center;
@@ -220,7 +223,7 @@ body {
 .btn-end-shift {
     width: 100%;
     padding: 16px;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 700;
     background: var(--danger-color);
     color: white;
@@ -242,15 +245,15 @@ body {
     }
 
     .header-info h2 {
-        font-size: 16px;
+        font-size: 17px;
     }
 
     .header-info p {
-        font-size: 12px;
+        font-size: 13px;
     }
 
     .stat-value {
-        font-size: 20px;
+        font-size: 22px;
     }
 
     .stat-box {
@@ -258,7 +261,7 @@ body {
     }
 
     .stat-label {
-        font-size: 10px;
+        font-size: 11px;
     }
 
     .workspace-main {
@@ -268,7 +271,7 @@ body {
 
     .btn-deal {
         padding: 14px;
-        font-size: 18px;
+        font-size: 19px;
     }
 
     .seats-grid {
@@ -283,20 +286,21 @@ body {
     }
 
     .seat-number {
-        font-size: 14px;
+        font-size: 16px;
     }
 
     .seat-player-name {
-        font-size: 12px;
+        font-size: 13px;
     }
 
     .workspace-footer {
         padding: 8px;
+        padding-bottom: calc(8px + env(safe-area-inset-bottom));
     }
 
     .btn-end-shift {
         padding: 14px;
-        font-size: 16px;
+        font-size: 17px;
     }
 }
 
