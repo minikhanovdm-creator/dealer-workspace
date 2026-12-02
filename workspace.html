@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <title>Рабочее место дилера</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
-    <link rel="stylesheet" href="css/style.css?v=9">
+    <link rel="stylesheet" href="css/style.css?v=18">
 </head>
 <body>
     <div class="workspace-container">
@@ -46,16 +46,13 @@
                         </filter>
                     </defs>
 
-                    <!-- Внешняя рамка стола с вырезом под дилера -->
                     <path d="M 100 400 C 100 220 340 80 700 80 C 1060 80 1300 220 1300 400 C 1300 600 1120 720 900 720 C 760 600 640 600 500 720 C 280 720 100 600 100 400 Z"
                           fill="url(#railGradient)" stroke="#0a0a0a" stroke-width="6" filter="url(#dropShadow)"/>
 
-                    <!-- Внутреннее сукно -->
                     <path d="M 100 400 C 100 220 340 80 700 80 C 1060 80 1300 220 1300 400 C 1300 600 1120 720 900 720 C 760 600 640 600 500 720 C 280 720 100 600 100 400 Z"
                           fill="url(#feltGradient)" stroke="#0a3d1a" stroke-width="4"
                           transform="translate(700,400) scale(0.9) translate(-700,-400)"/>
 
-                    <!-- Места игроков -->
                     <g class="player-seat" data-seat="0">
                         <circle cx="420" cy="700" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
                         <circle cx="420" cy="700" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
@@ -102,7 +99,6 @@
                         <text x="980" y="712" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">9</text>
                     </g>
 
-                    <!-- Кнопка дилера в вырезе внизу -->
                     <g class="dealer-position" id="dealerBtn">
                         <circle cx="700" cy="640" r="85" fill="#27ae60" stroke="#fff" stroke-width="7" filter="url(#dropShadow)"/>
                         <text x="700" y="632" text-anchor="middle" fill="#fff" font-size="26" font-weight="bold">НОВАЯ</text>
@@ -122,14 +118,8 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=9"></script>
-    <script src="js/auth.js?v=9"></script>
-    <script>
-        checkAuth(true).then(() => {
-            const script = document.createElement('script');
-            script.src = 'js/workspace.js?v=9';
-            document.body.appendChild(script);
-        });
-    </script>
+    <script src="js/firebase-config.js?v=18"></script>
+    <script src="js/auth.js?v=18"></script>
+    <script src="js/workspace.js?v=18"></script>
 </body>
 </html>
