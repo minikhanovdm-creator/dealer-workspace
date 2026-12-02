@@ -8,12 +8,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const startBtn = document.getElementById('startBtn');
     const tableButtons = document.querySelectorAll('.table-btn');
 
+    console.log('Найдено кнопок столов:', tableButtons.length);
+
     // Выбор стола
-    tableButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
+    tableButtons.forEach((btn, index) => {
+        console.log(`Кнопка ${index}:`, btn.dataset.table);
+        
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            console.log('Клик по кнопке:', btn.dataset.table);
+            
             tableButtons.forEach(b => b.classList.remove('selected'));
             btn.classList.add('selected');
             selectedTable = btn.dataset.table;
+            
+            console.log('Выбран стол:', selectedTable);
+            
             checkFormValidity();
         });
     });
@@ -21,16 +33,26 @@ document.addEventListener('DOMContentLoaded', () => {
     // Проверка заполнения формы
     function checkFormValidity() {
         const name = dealerNameInput.value.trim();
-        startBtn.disabled = !(name && selectedTable);
+        const isValid = name && selectedTable;
+        startBtn.disabled = !isValid;
+        
+        console.log('Проверка формы:', { name, selectedTable, isValid });
     }
 
     dealerNameInput.addEventListener('input', checkFormValidity);
 
     // Начало смены
-    startBtn.addEventListener('click', () => {
+    startBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        
         const dealerName = dealerNameInput.value.trim();
         
-        if (!dealerName || !selectedTable) return;
+        console.log('Клик по кнопке "Начать смену"', { dealerName, selectedTable });
+        
+        if (!dealerName || !selectedTable) {
+            console.warn('Форма не заполнена');
+            return;
+        }
 
         const tableKey = selectedTable === 'final' ? 'table_final' : `table_${selectedTable}`;
         
