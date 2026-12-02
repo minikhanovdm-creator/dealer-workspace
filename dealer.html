@@ -2,56 +2,44 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Рабочее место дилера - Вход</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+    <link rel="stylesheet" href="css/style.css?v=9">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f5f5f5;
-            min-height: 100vh;
+        .login-container {
             display: flex;
             justify-content: center;
-            align-items: flex-start;
-            padding: 10px;
-        }
-
-        .login-container {
-            width: 100%;
-            max-width: 600px;
-            margin-top: 20px;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
         }
 
         .login-box {
             background: white;
-            padding: 30px 20px;
+            padding: 40px;
             border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 100%;
         }
 
         .login-box h1 {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 30px;
             color: #2c3e50;
-            font-size: 24px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             font-weight: 600;
             color: #2c3e50;
-            font-size: 15px;
         }
 
         .form-group input {
@@ -70,12 +58,12 @@
 
         .table-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
         }
 
         .table-btn {
-            padding: 15px 10px;
+            padding: 15px;
             border: 2px solid #2c3e50;
             background: white;
             color: #2c3e50;
@@ -84,8 +72,6 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
         }
 
         .table-btn:hover {
@@ -96,11 +82,10 @@
         .table-btn.selected {
             background: #2c3e50;
             color: white;
-            border-color: #2c3e50;
         }
 
         .table-btn.final-table {
-            grid-column: span 3;
+            grid-column: span 4;
             background: #f39c12;
             color: white;
             border-color: #f39c12;
@@ -110,14 +95,9 @@
             background: #e67e22;
         }
 
-        .table-btn.final-table.selected {
-            background: #e67e22;
-            border-color: #e67e22;
-        }
-
         .btn-primary {
             width: 100%;
-            padding: 18px;
+            padding: 15px;
             background: #27ae60;
             color: white;
             border: none;
@@ -126,7 +106,6 @@
             font-weight: 600;
             cursor: pointer;
             transition: background 0.3s;
-            margin-top: 10px;
         }
 
         .btn-primary:hover:not(:disabled) {
@@ -138,36 +117,13 @@
             cursor: not-allowed;
         }
 
-        @media (max-width: 480px) {
-            body {
-                padding: 5px;
-            }
-
-            .login-box {
-                padding: 20px 15px;
-            }
-
-            .login-box h1 {
-                font-size: 20px;
-                margin-bottom: 15px;
-            }
-
-            .form-group {
-                margin-bottom: 15px;
-            }
-
+        @media (max-width: 768px) {
             .table-grid {
-                gap: 6px;
+                grid-template-columns: repeat(3, 1fr);
             }
 
-            .table-btn {
-                padding: 12px 8px;
-                font-size: 13px;
-            }
-
-            .btn-primary {
-                padding: 15px;
-                font-size: 16px;
+            .table-btn.final-table {
+                grid-column: span 3;
             }
         }
     </style>
@@ -204,8 +160,14 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=17"></script>
-    <script src="js/auth.js?v=17"></script>
-    <script src="js/login.js?v=17"></script>
+    <script src="js/firebase-config.js?v=9"></script>
+    <script src="js/auth.js?v=9"></script>
+    <script>
+        checkAuth(true).then(() => {
+            const script = document.createElement('script');
+            script.src = 'js/login.js?v=9';
+            document.body.appendChild(script);
+        });
+    </script>
 </body>
 </html>
