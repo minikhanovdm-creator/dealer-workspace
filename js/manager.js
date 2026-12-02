@@ -112,7 +112,8 @@ document.addEventListener('DOMContentLoaded', () => {
             shiftStarted: false,
             shiftStartTime: null,
             dealsCount: 0,
-            sitOpen: [false, false, false, false, false, false, false, false, false]
+            sitOpen: [false, false, false, false, false, false, false, false, false],
+            players: Array(9).fill('')
         };
     }
 
@@ -123,6 +124,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const tableTitle = tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`;
         const sitOpen = tableData.sitOpen || [];
+        const players = tableData.players || Array(9).fill('');
+        const playersCount = players.filter(p => p && p.trim()).length;
 
         card.innerHTML = `
             <div class="table-header">
@@ -138,6 +141,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span class="info-label">Раздач:</span>
                     <span class="info-value">${tableData.dealsCount || 0}</span>
                 </div>
+                <div class="info-row">
+                    <span class="info-label">Игроков:</span>
+                    <span class="info-value">${playersCount} / 9</span>
+                </div>
                 ${tableData.shiftStartTime ? `
                     <div class="info-row">
                         <span class="info-label">Начало смены:</span>
@@ -145,6 +152,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 ` : ''}
             </div>
+            <button class="btn-players" data-table="${tableId}">
+                👥 Игроки (${playersCount})
+            </button>
             <div class="sit-open-grid">
                 ${[0,1,2,3,4,5,6,7,8].map(index => `
                     <button class="seat-btn ${sitOpen[index] ? 'active' : ''}" 
@@ -181,6 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
         attachSeatButtonListeners();
+        attachPlayersButtonListeners();
         updateSummary(tables);
     }
 
@@ -193,6 +204,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (btn.classList.contains('active')) {
                     database.ref(`tables/${tableKey}/sitOpen/${seatIndex}`).set(false);
                 }
+            });
+        });
+    }
+
+    function attachPlayersButtonListeners() {
+        document.querySelectorAll('.btn-players').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tableId = btn.dataset.table;
+                openPlayersModal(tableId);
             });
         });
     }
@@ -443,6 +463,86 @@ document.addEventListener('DOMContentLoaded', () => {
         link.download = `shifts_${new Date().toISOString().slice(0,10)}${currentFilters.dealer ? '_' + currentFilters.dealer : ''}.csv`;
         link.click();
     });
+
+    // ============================================
+    // 👥 МОДАЛКА РЕДАКТИРОВАНИЯ ИГРОКОВ
+    // ============================================
+    function openPlayersModal(tableId) {
+        const tableKey = tableId === 'final' ? 'table_final' : `table_${tableId}`;
+        const tableTitle = tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`;
+
+        database.ref(`tables/${tableKey}/players`).once('value').then((snap) => {
+            const players = snap.val() || Array(9).fill('');
+
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>👥 Игроки за столом: ${tableTitle}</h3>
+                        <button class="modal-close" id="modalClose">✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="modal-hint">Введите имена игроков. Пустые поля = свободное место.</p>
+                        <div class="players-list">
+                            ${[0,1,2,3,4,5,6,7,8].map(index => `
+                                <div class="player-input-row">
+                                    <span class="player-number">Место ${index + 1}</span>
+                                    <input type="text" 
+                                           class="player-name-input" 
+                                           data-index="${index}" 
+                                           value="${players[index] || ''}" 
+                                           placeholder="Имя игрока">
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-cancel" id="modalCancel">Отмена</button>
+                        <button class="btn-save" id="modalSave">💾 Сохранить</button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+
+            setTimeout(() => {
+                const firstEmpty = modal.querySelector('.player-name-input[value=""]');
+                if (firstEmpty) firstEmpty.focus();
+            }, 100);
+
+            document.getElementById('modalClose').addEventListener('click', () => {
+                modal.remove();
+            });
+
+            document.getElementById('modalCancel').addEventListener('click', () => {
+                modal.remove();
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) modal.remove();
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') modal.remove();
+            });
+
+            document.getElementById('modalSave').addEventListener('click', () => {
+                const inputs = modal.querySelectorAll('.player-name-input');
+                const newPlayers = Array.from(inputs).map(input => input.value.trim());
+
+                database.ref(`tables/${tableKey}/players`).set(newPlayers)
+                    .then(() => {
+                        console.log('✅ Игроки сохранены:', newPlayers);
+                        modal.remove();
+                    })
+                    .catch((error) => {
+                        console.error('❌ Ошибка сохранения игроков:', error);
+                        alert('Ошибка при сохранении');
+                    });
+            });
+        });
+    }
 
     // ============================================
     // 🔥 FIREBASE LISTENERS
