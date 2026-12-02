@@ -2,13 +2,13 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Рабочее место дилера</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
-    <link rel="stylesheet" href="css/style.css?v=9">
+    <link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
     <div class="workspace-container">
@@ -19,7 +19,7 @@
             </div>
             <div class="header-stats">
                 <div class="stat-box">
-                    <div class="stat-label">Раздач за смену</div>
+                    <div class="stat-label">Раздач</div>
                     <div class="stat-value" id="dealsCount">0</div>
                 </div>
             </div>
@@ -55,58 +55,58 @@
                           fill="url(#feltGradient)" stroke="#0a3d1a" stroke-width="4"
                           transform="translate(700,400) scale(0.9) translate(-700,-400)"/>
 
-                    <!-- Места игроков: нумерация по часовой от дилера -->
+                    <!-- Места игроков: увеличенные кнопки -->
                     <g class="player-seat" data-seat="0">
-                        <circle cx="420" cy="700" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="420" cy="700" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="420" y="712" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">1</text>
+                        <circle cx="420" cy="700" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
+                        <circle cx="420" cy="700" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
+                        <text x="420" y="715" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">1</text>
                     </g>
                     <g class="player-seat" data-seat="1">
-                        <circle cx="140" cy="580" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="140" cy="580" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="140" y="592" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">2</text>
+                        <circle cx="140" cy="580" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
+                        <circle cx="140" cy="580" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
+                        <text x="140" y="595" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">2</text>
                     </g>
                     <g class="player-seat" data-seat="2">
-                        <circle cx="140" cy="240" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="140" cy="240" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="140" y="252" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">3</text>
+                        <circle cx="140" cy="240" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
+                        <circle cx="140" cy="240" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
+                        <text x="140" y="255" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">3</text>
                     </g>
                     <g class="player-seat" data-seat="3">
-                        <circle cx="360" cy="110" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="360" cy="110" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="360" y="122" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">4</text>
+                        <circle cx="360" cy="110" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
+                        <circle cx="360" cy="110" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
+                        <text x="360" y="125" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">4</text>
                     </g>
                     <g class="player-seat" data-seat="4">
-                        <circle cx="700" cy="80" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="700" cy="80" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="700" y="92" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">5</text>
+                        <circle cx="700" cy="80" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
+                        <circle cx="700" cy="80" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
+                        <text x="700" y="95" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">5</text>
                     </g>
                     <g class="player-seat" data-seat="5">
-                        <circle cx="1040" cy="110" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="1040" cy="110" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="1040" y="122" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">6</text>
+                        <circle cx="1040" cy="110" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
+                        <circle cx="1040" cy="110" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
+                        <text x="1040" y="125" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">6</text>
                     </g>
                     <g class="player-seat" data-seat="6">
-                        <circle cx="1260" cy="240" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="1260" cy="240" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="1260" y="252" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">7</text>
+                        <circle cx="1260" cy="240" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
+                        <circle cx="1260" cy="240" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
+                        <text x="1260" y="255" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">7</text>
                     </g>
                     <g class="player-seat" data-seat="7">
-                        <circle cx="1260" cy="580" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="1260" cy="580" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="1260" y="592" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">8</text>
+                        <circle cx="1260" cy="580" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
+                        <circle cx="1260" cy="580" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
+                        <text x="1260" y="595" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">8</text>
                     </g>
                     <g class="player-seat" data-seat="8">
-                        <circle cx="980" cy="700" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="980" cy="700" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="980" y="712" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">9</text>
+                        <circle cx="980" cy="700" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
+                        <circle cx="980" cy="700" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
+                        <text x="980" y="715" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">9</text>
                     </g>
 
-                    <!-- Кнопка дилера в вырезе внизу -->
+                    <!-- Кнопка дилера: увеличенная -->
                     <g class="dealer-position" id="dealerBtn">
-                        <circle cx="700" cy="640" r="85" fill="#27ae60" stroke="#fff" stroke-width="7" filter="url(#dropShadow)"/>
-                        <text x="700" y="632" text-anchor="middle" fill="#fff" font-size="26" font-weight="bold">НОВАЯ</text>
-                        <text x="700" y="660" text-anchor="middle" fill="#fff" font-size="26" font-weight="bold">РАЗДАЧА</text>
+                        <circle cx="700" cy="640" r="120" fill="#27ae60" stroke="#fff" stroke-width="8" filter="url(#dropShadow)"/>
+                        <text x="700" y="625" text-anchor="middle" fill="#fff" font-size="38" font-weight="bold">НОВАЯ</text>
+                        <text x="700" y="665" text-anchor="middle" fill="#fff" font-size="38" font-weight="bold">РАЗДАЧА</text>
                     </g>
                 </svg>
             </div>
@@ -121,15 +121,15 @@
 
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-<script src="js/firebase-config.js?v=10"></script>
-<script src="js/auth.js?v=10"></script>
-<script>
-    checkAuth(true).then(() => {
-        const script = document.createElement('script');
-        script.src = 'js/workspace.js?v=10';
-        document.body.appendChild(script);
-    });
-</script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="js/firebase-config.js?v=13"></script>
+    <script src="js/auth.js?v=13"></script>
+    <script>
+        checkAuth(true).then(() => {
+            const script = document.createElement('script');
+            script.src = 'js/workspace.js?v=13';
+            document.body.appendChild(script);
+        });
+    </script>
 </body>
 </html>
