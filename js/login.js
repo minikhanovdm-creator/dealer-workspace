@@ -1,7 +1,8 @@
 console.log('🚀 login.js начал загружаться');
 
-document.addEventListener('DOMContentLoaded', () => {
-    console.log('✅ DOMContentLoaded сработал');
+// Функция инициализации
+function initLogin() {
+    console.log('✅ initLogin вызван');
 
     let selectedTable = null;
     const dealerNameInput = document.getElementById('dealerName');
@@ -9,6 +10,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const tableButtons = document.querySelectorAll('.table-btn');
 
     console.log('Найдено кнопок столов:', tableButtons.length);
+    console.log('dealerNameInput:', dealerNameInput ? 'найден' : 'НЕ НАЙДЕН');
+    console.log('startBtn:', startBtn ? 'найден' : 'НЕ НАЙДЕН');
+
+    if (!dealerNameInput || !startBtn) {
+        console.error('❌ Не найдены необходимые элементы!');
+        return;
+    }
 
     // Выбор стола
     tableButtons.forEach((btn, index) => {
@@ -18,13 +26,13 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             e.stopPropagation();
             
-            console.log('Клик по кнопке:', btn.dataset.table);
+            console.log('👆 Клик по кнопке:', btn.dataset.table);
             
             tableButtons.forEach(b => b.classList.remove('selected'));
             btn.classList.add('selected');
             selectedTable = btn.dataset.table;
             
-            console.log('Выбран стол:', selectedTable);
+            console.log('✅ Выбран стол:', selectedTable);
             
             checkFormValidity();
         });
@@ -36,10 +44,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const isValid = name && selectedTable;
         startBtn.disabled = !isValid;
         
-        console.log('Проверка формы:', { name, selectedTable, isValid });
+        console.log('📋 Проверка формы:', { name, selectedTable, isValid });
     }
 
-    dealerNameInput.addEventListener('input', checkFormValidity);
+    dealerNameInput.addEventListener('input', () => {
+        console.log('✏️ Ввод имени:', dealerNameInput.value);
+        checkFormValidity();
+    });
 
     // Начало смены
     startBtn.addEventListener('click', (e) => {
@@ -47,20 +58,25 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const dealerName = dealerNameInput.value.trim();
         
-        console.log('Клик по кнопке "Начать смену"', { dealerName, selectedTable });
+        console.log('🚀 Клик по кнопке "Начать смену"', { dealerName, selectedTable });
         
         if (!dealerName || !selectedTable) {
-            console.warn('Форма не заполнена');
+            console.warn('⚠️ Форма не заполнена');
+            alert('Введите имя и выберите стол');
             return;
         }
 
         const tableKey = selectedTable === 'final' ? 'table_final' : `table_${selectedTable}`;
+        
+        console.log('🔑 tableKey:', tableKey);
         
         startBtn.disabled = true;
         startBtn.textContent = 'Подключение...';
 
         localStorage.setItem('dealerName', dealerName);
         localStorage.setItem('tableId', selectedTable);
+
+        console.log('💾 Запись в Firebase...');
 
         database.ref(`tables/${tableKey}`).update({
             dealer: dealerName,
@@ -69,11 +85,11 @@ document.addEventListener('DOMContentLoaded', () => {
             dealsCount: 0,
             sitOpen: [false, false, false, false, false, false, false, false, false]
         }).then(() => {
-            console.log('✅ Смена успешно записана, переходим на workspace');
+            console.log('✅ Смена записана, переход на workspace');
             window.location.href = 'workspace.html';
         }).catch((error) => {
-            console.error('❌ Ошибка записи в Firebase:', error);
-            alert('Не удалось начать смену. Проверьте подключение к интернету.');
+            console.error('❌ Ошибка записи:', error);
+            alert('Не удалось начать смену: ' + error.message);
             startBtn.disabled = false;
             startBtn.textContent = 'Начать смену';
             localStorage.removeItem('dealerName');
@@ -82,4 +98,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     console.log('✅ login.js полностью инициализирован');
-});
+}
+
+// Проверяем состояние DOM
+if (document.readyState === 'loading') {
+    console.log('⏳ DOM ещё загружается, ждём...');
+    document.addEventListener('DOMContentLoaded', initLogin);
+} else {
+    console.log('✅ DOM уже готов, запускаем сразу');
+    initLogin();
+}
