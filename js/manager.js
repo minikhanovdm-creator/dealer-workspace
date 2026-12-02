@@ -117,57 +117,68 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-    function createTableCard(tableId, tableData) {
-        const card = document.createElement('div');
-        card.className = `table-card active ${tableId === 'final' ? 'final' : ''}`;
-        card.id = `table-${tableId}`;
+   function createTableCard(tableId, tableData) {
+    const card = document.createElement('div');
+    card.className = `table-card active ${tableId === 'final' ? 'final' : ''}`;
+    card.id = `table-${tableId}`;
 
-        const tableTitle = tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`;
-        const sitOpen = tableData.sitOpen || [];
-        const players = tableData.players || Array(9).fill('');
-        const playersCount = players.filter(p => p && p.trim()).length;
+    const tableTitle = tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`;
+    const sitOpen = tableData.sitOpen || [];
+    const players = tableData.players || Array(9).fill('');
+    const playersCount = players.filter(p => p && p.trim()).length;
 
-        card.innerHTML = `
-            <div class="table-header">
-                <div class="table-title">${tableTitle}</div>
-                <div class="table-status active">Активен</div>
+    card.innerHTML = `
+        <div class="table-header">
+            <div class="table-title">${tableTitle}</div>
+            <div class="table-status active">Активен</div>
+        </div>
+        <div class="table-info">
+            <div class="info-row">
+                <span class="info-label">Дилер:</span>
+                <span class="info-value">${tableData.dealer || '—'}</span>
             </div>
-            <div class="table-info">
-                <div class="info-row">
-                    <span class="info-label">Дилер:</span>
-                    <span class="info-value">${tableData.dealer || '—'}</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Раздач:</span>
-                    <span class="info-value">${tableData.dealsCount || 0}</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">Игроков:</span>
-                    <span class="info-value">${playersCount} / 9</span>
-                </div>
-                ${tableData.shiftStartTime ? `
-                    <div class="info-row">
-                        <span class="info-label">Начало смены:</span>
-                        <span class="info-value">${new Date(tableData.shiftStartTime).toLocaleTimeString('ru-RU')}</span>
-                    </div>
-                ` : ''}
+            <div class="info-row">
+                <span class="info-label">Раздач:</span>
+                <span class="info-value">${tableData.dealsCount || 0}</span>
             </div>
-            <button class="btn-players" data-table="${tableId}">
-                👥 Игроки (${playersCount})
-            </button>
-            <div class="sit-open-grid">
-                ${[0,1,2,3,4,5,6,7,8].map(index => `
-                    <button class="seat-btn ${sitOpen[index] ? 'active' : ''}" 
+            <div class="info-row">
+                <span class="info-label">Игроков:</span>
+                <span class="info-value">${playersCount} / 9</span>
+            </div>
+            ${tableData.shiftStartTime ? `
+                <div class="info-row">
+                    <span class="info-label">Начало смены:</span>
+                    <span class="info-value">${new Date(tableData.shiftStartTime).toLocaleTimeString('ru-RU')}</span>
+                </div>
+            ` : ''}
+        </div>
+        <button class="btn-players" data-table="${tableId}">
+            ✏️ Редактировать игроков
+        </button>
+        <div class="sit-open-grid">
+            ${[0,1,2,3,4,5,6,7,8].map(index => {
+                const playerName = players[index] ? players[index].trim() : '';
+                const isOpen = sitOpen[index];
+                let btnClass = 'seat-btn';
+                if (isOpen) btnClass += ' active';
+                else if (playerName) btnClass += ' occupied';
+                else btnClass += ' empty';
+
+                return `
+                    <button class="${btnClass}" 
                             data-table="${tableId}" 
                             data-seat="${index}">
-                        SIT ${index + 1}
+                        ${playerName 
+                            ? `<span class="seat-player-name">${playerName}</span><span class="seat-number">SIT ${index + 1}</span>` 
+                            : `<span class="seat-number">SIT ${index + 1}</span>`
+                        }
                     </button>
-                `).join('')}
-            </div>
-        `;
-        return card;
-    }
-
+                `;
+            }).join('')}
+        </div>
+    `;
+    return card;
+}
     function renderTables(tables) {
         tablesGrid.innerHTML = '';
         const activeTables = [];
