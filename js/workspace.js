@@ -1,19 +1,37 @@
+console.log('🚀 workspace.js начал загружаться');
+
 document.addEventListener('DOMContentLoaded', () => {
+    console.log('✅ DOMContentLoaded сработал');
+
     const dealerName = localStorage.getItem('dealerName');
     const tableId = localStorage.getItem('tableId');
 
+    console.log('dealerName:', dealerName);
+    console.log('tableId:', tableId);
+
     if (!dealerName || !tableId) {
-        window.location.href = 'dealer.html';
+        console.warn('Нет данных в localStorage, переход на dealer.html');
+        window.location.replace('dealer.html');
         return;
     }
 
     const tableKey = tableId === 'final' ? 'table_final' : `table_${tableId}`;
 
-    document.getElementById('dealerName').textContent = dealerName;
-    document.getElementById('tableNumber').textContent = tableId === 'final' ? 'Финальный' : tableId;
-
-    const dealsCountElement = document.getElementById('dealsCount');
+    const dealerNameEl = document.getElementById('dealerName');
+    const tableNumberEl = document.getElementById('tableNumber');
+    const dealsCountEl = document.getElementById('dealsCount');
     const endShiftBtn = document.getElementById('endShiftBtn');
+    const dealerBtn = document.getElementById('dealerBtn');
+
+    if (!dealerNameEl || !tableNumberEl || !dealsCountEl || !endShiftBtn || !dealerBtn) {
+        console.error('❌ Не найдены необходимые элементы DOM!');
+        return;
+    }
+
+    dealerNameEl.textContent = dealerName;
+    tableNumberEl.textContent = tableId === 'final' ? 'Финальный' : tableId;
+
+    console.log('✅ Все элементы найдены');
 
     let dataLoaded = false;
 
@@ -26,9 +44,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         dataLoaded = true;
-        console.log('Данные стола загружены:', data);
+        console.log('📊 Данные стола загружены:', data);
 
-        dealsCountElement.textContent = data.dealsCount || 0;
+        dealsCountEl.textContent = data.dealsCount || 0;
 
         if (data.sitOpen) {
             document.querySelectorAll('.player-seat').forEach((seat, index) => {
@@ -39,19 +57,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     setTimeout(() => {
         if (!dataLoaded) {
-            console.warn('Данные не загружены за 10 секунд');
-            const header = document.querySelector('.header-info');
-            if (header) {
-                const warning = document.createElement('p');
-                warning.style.color = '#e74c3c';
-                warning.style.marginTop = '10px';
-                warning.textContent = '⚠️ Ожидание данных от сервера...';
-                header.appendChild(warning);
-            }
+            console.warn('⚠️ Данные не загружены за 10 секунд');
         }
     }, 10000);
 
-    document.getElementById('dealerBtn').addEventListener('click', () => {
+    dealerBtn.addEventListener('click', () => {
+        console.log('🎴 Клик по кнопке "Новая раздача"');
+        
         if (!dataLoaded) {
             alert('Данные ещё не загружены. Подождите несколько секунд.');
             return;
@@ -59,6 +71,10 @@ document.addEventListener('DOMContentLoaded', () => {
         
         database.ref(`tables/${tableKey}/dealsCount`).transaction((currentCount) => {
             return (currentCount || 0) + 1;
+        }).then(() => {
+            console.log('✅ Раздача засчитана');
+        }).catch((error) => {
+            console.error('❌ Ошибка при записи раздачи:', error);
         });
 
         const dealerCircle = document.querySelector('#dealerBtn circle');
@@ -70,55 +86,88 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('.player-seat').forEach((seat, index) => {
         seat.addEventListener('click', () => {
+            console.log(`🪑 Клик по SIT OPEN #${index + 1}`);
+            
             if (!dataLoaded) {
                 alert('Данные ещё не загружены. Подождите несколько секунд.');
                 return;
             }
-            database.ref(`tables/${tableKey}/sitOpen/${index}`).set(true);
+            
+            database.ref(`tables/${tableKey}/sitOpen/${index}`).set(true).then(() => {
+                console.log(`✅ SIT OPEN #${index + 1} активирован`);
+            }).catch((error) => {
+                console.error(`❌ Ошибка при активации SIT OPEN #${index + 1}:`, error);
+            });
         });
     });
 
     endShiftBtn.addEventListener('click', () => {
-        if (!confirm('Вы уверены, что хотите завершить смену?')) return;
-
-        database.ref(`tables/${tableKey}`).once('value').then((snap) => {
-            const d = snap.val() || {};
+        console.log('=== 🛑 НАЧАЛО ЗАВЕРШЕНИЯ СМЕНЫ ===');
+        
+        setTimeout(() => {
+            const confirmed = confirm('Вы уверены, что хотите завершить смену?');
+            console.log('Подтверждение:', confirmed);
             
-            const startTime = d.shiftStartTime || new Date().toISOString();
-            const endTime = new Date().toISOString();
-            const durationMinutes = Math.max(
-                0,
-                Math.round((new Date(endTime) - new Date(startTime)) / 60000)
-            );
+            if (!confirmed) {
+                console.log('Пользователь отменил завершение смены');
+                return;
+            }
 
-            const shiftRecord = {
-                dealer: d.dealer || dealerName,
-                tableId: tableId,
-                tableTitle: tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`,
-                startTime: startTime,
-                endTime: endTime,
-                durationMinutes: durationMinutes,
-                dealsCount: d.dealsCount || 0
-            };
+            console.log('📡 Получаем данные стола из Firebase...');
+            
+            database.ref(`tables/${tableKey}`).once('value').then((snap) => {
+                const d = snap.val() || {};
+                
+                console.log('📋 Данные перед завершением смены:', d);
 
-            database.ref('shifts').push(shiftRecord).then(() => {
-                return database.ref(`tables/${tableKey}`).update({
-                    dealer: null,
-                    shiftStarted: false,
-                    shiftStartTime: null,
-                    dealsCount: 0,
-                    sitOpen: [false, false, false, false, false, false, false, false, false]
+                const startTime = d.shiftStartTime || new Date().toISOString();
+                const endTime = new Date().toISOString();
+                const durationMinutes = Math.max(
+                    0,
+                    Math.round((new Date(endTime) - new Date(startTime)) / 60000)
+                );
+
+                const shiftRecord = {
+                    dealer: d.dealer || dealerName,
+                    tableId: tableId,
+                    tableTitle: tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`,
+                    startTime: startTime,
+                    endTime: endTime,
+                    durationMinutes: durationMinutes,
+                    dealsCount: d.dealsCount || 0
+                };
+
+                console.log('💾 Записываем в историю:', shiftRecord);
+
+                database.ref('shifts').push(shiftRecord).then(() => {
+                    console.log('✅ История записана успешно');
+                    
+                    console.log('🔄 Обнуляем стол...');
+                    return database.ref(`tables/${tableKey}`).update({
+                        dealer: null,
+                        shiftStarted: false,
+                        shiftStartTime: null,
+                        dealsCount: 0,
+                        sitOpen: [false, false, false, false, false, false, false, false, false]
+                    });
+                }).then(() => {
+                    console.log('✅ Стол обнулен');
+                    console.log('🧹 Очищаем localStorage');
+                    localStorage.clear();
+                    console.log('➡️ Переход на dealer.html');
+                    setTimeout(() => {
+                        window.location.replace('dealer.html');
+                    }, 300);
+                }).catch((error) => {
+                    console.error('❌ Ошибка при завершении смены:', error);
+                    alert('Произошла ошибка при завершении смены. Попробуйте ещё раз.');
                 });
-            }).then(() => {
-                localStorage.clear();
-                window.location.href = 'dealer.html';
             }).catch((error) => {
-                console.error('Ошибка при завершении смены:', error);
-                alert('Произошла ошибка при завершении смены. Попробуйте ещё раз.');
+                console.error('❌ Ошибка получения данных стола:', error);
+                alert('Не удалось получить данные стола.');
             });
-        }).catch((error) => {
-            console.error('Ошибка получения данных стола:', error);
-            alert('Не удалось получить данные стола.');
-        });
+        }, 100);
     });
+
+    console.log('✅ workspace.js полностью инициализирован');
 });
