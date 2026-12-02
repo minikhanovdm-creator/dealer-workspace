@@ -19,7 +19,7 @@
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #1a3d2a;
+    background: #ffffff;
     min-height: 100vh;
     color: var(--text-dark);
     overflow: hidden;
@@ -43,6 +43,7 @@ body {
     align-items: center;
     flex-shrink: 0;
     min-height: 60px;
+    z-index: 10;
 }
 
 .header-info h2 {
@@ -80,7 +81,7 @@ body {
     color: var(--primary-color);
 }
 
-/* Основная область - стол на весь экран */
+/* Основная область — белый фон, стол по центру */
 .workspace-main {
     flex: 1;
     display: flex;
@@ -88,7 +89,7 @@ body {
     align-items: center;
     padding: 5px;
     overflow: hidden;
-    background: #1a3d2a;
+    background: #ffffff;
 }
 
 .poker-table-container {
@@ -151,6 +152,7 @@ body {
     display: flex;
     justify-content: center;
     flex-shrink: 0;
+    z-index: 10;
 }
 
 .btn-large {
@@ -204,7 +206,6 @@ body {
     }
 }
 
-/* Запрет масштабирования на мобильных */
 @media (max-width: 768px) {
     body {
         touch-action: manipulation;
