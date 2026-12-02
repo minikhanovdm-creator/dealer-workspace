@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
-   function createTableCard(tableId, tableData) {
+  function createTableCard(tableId, tableData) {
     const card = document.createElement('div');
     card.className = `table-card active ${tableId === 'final' ? 'final' : ''}`;
     card.id = `table-${tableId}`;
@@ -168,10 +168,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     <button class="${btnClass}" 
                             data-table="${tableId}" 
                             data-seat="${index}">
-                        ${playerName 
-                            ? `<span class="seat-player-name">${playerName}</span><span class="seat-number">SIT ${index + 1}</span>` 
-                            : `<span class="seat-number">SIT ${index + 1}</span>`
-                        }
+                        <span class="seat-number">SIT ${index + 1}</span>
+                        ${playerName ? `<span class="seat-player-name">${playerName}</span>` : ''}
                     </button>
                 `;
             }).join('')}
