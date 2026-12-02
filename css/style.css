@@ -9,17 +9,18 @@
     --success-color: #27ae60;
     --danger-color: #e74c3c;
     --warning-color: #f39c12;
+    --info-color: #3498db;
     --light-bg: #ecf0f1;
     --dark-bg: #34495e;
     --text-light: #ffffff;
     --text-dark: #2c3e50;
-    --border-radius: 8px;
+    --border-radius: 10px;
     --shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #1a3d2a;
+    background: #f5f5f5;
     min-height: 100vh;
     color: var(--text-dark);
     overflow: hidden;
@@ -33,15 +34,16 @@ body {
     overflow: hidden;
 }
 
+/* Хедер */
 .workspace-header {
     background: white;
-    padding: 10px 15px;
+    padding: 12px 18px;
     box-shadow: var(--shadow);
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-shrink: 0;
-    min-height: 60px;
+    z-index: 10;
 }
 
 .header-info h2 {
@@ -79,97 +81,223 @@ body {
     color: var(--primary-color);
 }
 
+/* Основная область */
 .workspace-main {
     flex: 1;
     display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 5px;
-    overflow: hidden;
-    background: #1a3d2a;
+    flex-direction: column;
+    padding: 12px;
+    gap: 12px;
+    overflow-y: auto;
+    background: #f5f5f5;
 }
 
-.poker-table-container {
+/* Кнопка новой раздачи (широкая) */
+.btn-deal {
     width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    padding: 22px;
+    font-size: 22px;
+    font-weight: 700;
+    background: var(--success-color);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+    letter-spacing: 1px;
 }
 
-.poker-table-svg {
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-    display: block;
+.btn-deal:hover {
+    background: #229954;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(39, 174, 96, 0.4);
 }
 
-.player-seat {
+.btn-deal:active {
+    transform: translateY(0);
+    background: #1e8449;
+}
+
+/* Сетка мест */
+.seats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    flex: 1;
+}
+
+.seat-btn {
+    padding: 12px 8px;
+    border: 2px solid #bdc3c7;
+    background: white;
+    color: #7f8c8d;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
     cursor: pointer;
     transition: all 0.25s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 80px;
+    text-align: center;
+    line-height: 1.2;
 }
 
-.player-seat:hover circle:first-child {
-    fill: #3a3a3a;
+.seat-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
 }
 
-.player-seat.active circle:first-child {
-    fill: #e74c3c;
+.seat-number {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.seat-player-name {
+    font-size: 12px;
+    font-weight: 600;
+    word-break: break-word;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.2;
+    min-height: 14px;
+}
+
+/* Свободное место */
+.seat-btn.empty {
+    border-color: #bdc3c7;
+    color: #95a5a6;
+    background: #fafafa;
+}
+
+.seat-btn.empty:hover {
+    border-color: #95a5a6;
+}
+
+/* Занятое место */
+.seat-btn.occupied {
+    border-color: var(--success-color);
+    color: var(--success-color);
+    background: #eafaf1;
+}
+
+.seat-btn.occupied:hover {
+    background: var(--success-color);
+    color: white;
+}
+
+.seat-btn.occupied .seat-player-name {
+    color: var(--success-color);
+}
+
+.seat-btn.occupied:hover .seat-player-name {
+    color: white;
+}
+
+/* SIT OPEN активен */
+.seat-btn.active {
+    background: var(--danger-color);
+    color: white;
+    border-color: var(--danger-color);
     animation: pulse-seat 1.5s infinite;
 }
 
-.player-seat.active text {
-    fill: #fff;
+.seat-btn.active .seat-player-name {
+    color: white;
+}
+
+.seat-btn.active .seat-number {
+    opacity: 1;
 }
 
 @keyframes pulse-seat {
     0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.12); }
+    50% { transform: scale(1.04); }
 }
 
-.dealer-position {
-    cursor: pointer;
-    transition: all 0.25s;
-}
-
-.dealer-position:hover circle {
-    fill: #229954;
-}
-
-.dealer-position:active circle {
-    fill: #1e8449;
-}
-
+/* Футер */
 .workspace-footer {
     background: white;
-    padding: 10px;
+    padding: 12px;
     box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
     display: flex;
     justify-content: center;
     flex-shrink: 0;
+    z-index: 10;
 }
 
-.btn-large {
-    padding: 15px 40px;
+.btn-end-shift {
+    width: 100%;
+    padding: 18px;
     font-size: 18px;
     font-weight: 700;
+    background: var(--danger-color);
+    color: white;
     border: none;
     border-radius: var(--border-radius);
     cursor: pointer;
-    transition: all 0.3s;
-    box-shadow: var(--shadow);
-    width: 100%;
-    max-width: 400px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
 }
 
-.btn-danger {
-    background: var(--danger-color);
-    color: white;
-}
-
-.btn-danger:hover {
+.btn-end-shift:hover {
     background: #c0392b;
+    transform: translateY(-2px);
+}
+
+.btn-end-shift:active {
+    transform: translateY(0);
+}
+
+/* Адаптивность */
+@media (max-width: 480px) {
+    .workspace-header {
+        padding: 10px 12px;
+    }
+
+    .header-info h2 {
+        font-size: 16px;
+    }
+
+    .header-info p {
+        font-size: 12px;
+    }
+
+    .stat-value {
+        font-size: 20px;
+    }
+
+    .btn-deal {
+        padding: 18px;
+        font-size: 18px;
+    }
+
+    .seat-btn {
+        padding: 10px 6px;
+        min-height: 70px;
+    }
+
+    .seat-number {
+        font-size: 12px;
+    }
+
+    .seat-player-name {
+        font-size: 11px;
+    }
+
+    .btn-end-shift {
+        padding: 16px;
+        font-size: 16px;
+    }
 }
 
 @media (max-width: 768px) {
