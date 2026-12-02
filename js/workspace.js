@@ -22,7 +22,7 @@ function initWorkspace() {
     const dealsCountEl = document.getElementById('dealsCount');
     const endShiftBtn = document.getElementById('endShiftBtn');
     const dealerBtn = document.getElementById('dealerBtn');
-    const playerSeats = document.querySelectorAll('.player-seat');
+    const seatButtons = document.querySelectorAll('.seat-btn');
 
     if (!dealerNameEl || !tableNumberEl || !dealsCountEl || !endShiftBtn || !dealerBtn) {
         console.error('❌ Не найдены необходимые элементы DOM!');
@@ -33,20 +33,18 @@ function initWorkspace() {
     tableNumberEl.textContent = tableId === 'final' ? 'Финальный' : tableId;
 
     let dataLoaded = false;
-    let shiftLost = false; // флаг: нашу смену перехватили или закрыли
+    let shiftLost = false;
 
-    // Обработка потери смены
     function handleShiftLost(reason) {
         if (shiftLost) return;
         shiftLost = true;
         console.warn('🚫 Смена потеряна:', reason);
 
-        // Блокируем кнопки
         dealerBtn.style.opacity = '0.4';
         dealerBtn.style.pointerEvents = 'none';
         endShiftBtn.style.opacity = '0.4';
         endShiftBtn.style.pointerEvents = 'none';
-        playerSeats.forEach(s => s.style.opacity = '0.4');
+        seatButtons.forEach(s => s.style.opacity = '0.4');
 
         alert('⚠️ Ваша смена на этом столе была завершена.\n\nПричина: ' + reason + '\n\nВы будете возвращены на экран входа.');
 
@@ -56,12 +54,36 @@ function initWorkspace() {
         }, 500);
     }
 
+    // Обновление кнопок мест (имена + SIT OPEN)
+    function updateSeats(data) {
+        const players = data.players || Array(9).fill('');
+        const sitOpen = data.sitOpen || Array(9).fill(false);
+
+        seatButtons.forEach((btn, index) => {
+            const playerName = players[index] ? players[index].trim() : '';
+            const isOpen = sitOpen[index];
+
+            const nameEl = btn.querySelector('.seat-player-name');
+            if (nameEl) nameEl.textContent = playerName;
+
+            // Сброс классов
+            btn.classList.remove('empty', 'occupied', 'active');
+
+            if (isOpen) {
+                btn.classList.add('active');
+            } else if (playerName) {
+                btn.classList.add('occupied');
+            } else {
+                btn.classList.add('empty');
+            }
+        });
+    }
+
     // Слушаем изменения по своему столу
     database.ref(`tables/${tableKey}`).on('value', (snapshot) => {
         const data = snapshot.val();
 
         if (!data) {
-            // Стола нет — странно, но если уже была загрузка, значит нас убрали
             if (dataLoaded) handleShiftLost('Стол был сброшен');
             return;
         }
@@ -76,7 +98,7 @@ function initWorkspace() {
             return;
         }
 
-        // Если при первой загрузке стол занят другим — сразу уходим
+        // Если при первой загрузке стол занят другим — уходим
         if (!dataLoaded && data.shiftStarted && data.dealer !== dealerName) {
             handleShiftLost('На столе уже работает другой дилер');
             return;
@@ -86,12 +108,7 @@ function initWorkspace() {
         console.log('📊 Данные стола загружены:', data);
 
         dealsCountEl.textContent = data.dealsCount || 0;
-
-        if (data.sitOpen) {
-            playerSeats.forEach((seat, index) => {
-                seat.classList.toggle('active', !!data.sitOpen[index]);
-            });
-        }
+        updateSeats(data);
     });
 
     setTimeout(() => {
@@ -119,14 +136,13 @@ function initWorkspace() {
             console.error('❌ Ошибка при записи раздачи:', error);
         });
 
-        const dealerCircle = document.querySelector('#dealerBtn circle');
-        dealerCircle.style.fill = '#1e8449';
-        setTimeout(() => { dealerCircle.style.fill = '#27ae60'; }, 200);
+        dealerBtn.style.transform = 'scale(0.97)';
+        setTimeout(() => { dealerBtn.style.transform = 'scale(1)'; }, 150);
     });
 
-    // Кнопки SIT OPEN
-    playerSeats.forEach((seat, index) => {
-        seat.addEventListener('click', (e) => {
+    // Кнопки мест (SIT OPEN)
+    seatButtons.forEach((btn, index) => {
+        btn.addEventListener('click', (e) => {
             e.preventDefault();
             if (shiftLost) return;
             console.log(`🪑 КЛИК по SIT OPEN #${index + 1}`);
@@ -159,11 +175,9 @@ function initWorkspace() {
         database.ref(`tables/${tableKey}`).once('value').then((snap) => {
             const d = snap.val() || {};
 
-            // ГЛАВНАЯ ЗАЩИТА ОТ ДУБЛЯ:
-            // если дилер на столе уже не мы или смена не активна —
-            // значит её уже закрыли (нами или другим дилером). НЕ пишем историю.
+            // Защита от дубля
             if (!d.shiftStarted || d.dealer !== dealerName) {
-                console.warn('🚫 Смена уже завершена или перехвачена. Запись в историю НЕ создаётся.');
+                console.warn('🚫 Смена уже завершена или перехвачена.');
                 alert('Ваша смена уже была завершена. Возврат на экран входа.');
                 localStorage.clear();
                 setTimeout(() => { window.location.replace('dealer.html'); }, 300);
