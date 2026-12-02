@@ -37,7 +37,7 @@ body {
 /* Хедер */
 .workspace-header {
     background: white;
-    padding: 12px 18px;
+    padding: 10px 15px;
     box-shadow: var(--shadow);
     display: flex;
     justify-content: space-between;
@@ -48,35 +48,35 @@ body {
 
 .header-info h2 {
     color: var(--primary-color);
-    margin-bottom: 3px;
-    font-size: 18px;
+    margin-bottom: 2px;
+    font-size: 16px;
 }
 
 .header-info p {
     color: #7f8c8d;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .header-stats {
     display: flex;
-    gap: 15px;
+    gap: 10px;
 }
 
 .stat-box {
     text-align: center;
-    padding: 8px 15px;
+    padding: 6px 12px;
     background: var(--light-bg);
     border-radius: var(--border-radius);
 }
 
 .stat-label {
-    font-size: 11px;
+    font-size: 10px;
     color: #7f8c8d;
-    margin-bottom: 3px;
+    margin-bottom: 2px;
 }
 
 .stat-value {
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--primary-color);
 }
@@ -86,17 +86,17 @@ body {
     flex: 1;
     display: flex;
     flex-direction: column;
-    padding: 12px;
-    gap: 12px;
+    padding: 10px;
+    gap: 10px;
     overflow-y: auto;
     background: #f5f5f5;
 }
 
-/* Кнопка новой раздачи (широкая) */
+/* Кнопка новой раздачи */
 .btn-deal {
     width: 100%;
-    padding: 22px;
-    font-size: 22px;
+    padding: 16px;
+    font-size: 18px;
     font-weight: 700;
     background: var(--success-color);
     color: white;
@@ -106,25 +106,23 @@ body {
     transition: all 0.2s;
     box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
     letter-spacing: 1px;
+    flex-shrink: 0;
 }
 
 .btn-deal:hover {
     background: #229954;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(39, 174, 96, 0.4);
 }
 
 .btn-deal:active {
-    transform: translateY(0);
     background: #1e8449;
 }
 
-/* Сетка мест */
+/* Сетка мест — НЕ растягивается */
 .seats-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
-    flex: 1;
+    flex-shrink: 0;
 }
 
 .seat-btn {
@@ -142,7 +140,7 @@ body {
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-height: 45px;
+    aspect-ratio: 1.2;
     text-align: center;
     line-height: 1.1;
 }
@@ -169,7 +167,6 @@ body {
     -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
     line-height: 1.1;
-    min-height: 10px;
 }
 
 /* Свободное место */
@@ -179,10 +176,6 @@ body {
     background: #fafafa;
 }
 
-.seat-btn.empty:hover {
-    border-color: #95a5a6;
-}
-
 /* Занятое место */
 .seat-btn.occupied {
     border-color: var(--success-color);
@@ -190,17 +183,8 @@ body {
     background: #eafaf1;
 }
 
-.seat-btn.occupied:hover {
-    background: var(--success-color);
-    color: white;
-}
-
 .seat-btn.occupied .seat-player-name {
     color: var(--success-color);
-}
-
-.seat-btn.occupied:hover .seat-player-name {
-    color: white;
 }
 
 /* SIT OPEN активен */
@@ -215,10 +199,6 @@ body {
     color: white;
 }
 
-.seat-btn.active .seat-number {
-    opacity: 1;
-}
-
 @keyframes pulse-seat {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.04); }
@@ -227,7 +207,7 @@ body {
 /* Футер */
 .workspace-footer {
     background: white;
-    padding: 12px;
+    padding: 10px;
     box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
     display: flex;
     justify-content: center;
@@ -237,8 +217,8 @@ body {
 
 .btn-end-shift {
     width: 100%;
-    padding: 18px;
-    font-size: 18px;
+    padding: 14px;
+    font-size: 16px;
     font-weight: 700;
     background: var(--danger-color);
     color: white;
@@ -251,11 +231,6 @@ body {
 
 .btn-end-shift:hover {
     background: #c0392b;
-    transform: translateY(-2px);
-}
-
-.btn-end-shift:active {
-    transform: translateY(0);
 }
 
 /* Адаптивность для телефонов */
@@ -277,7 +252,7 @@ body {
     }
 
     .stat-box {
-        padding: 5px 8px;
+        padding: 4px 8px;
     }
 
     .stat-label {
@@ -290,7 +265,7 @@ body {
     }
 
     .btn-deal {
-        padding: 12px;
+        padding: 10px;
         font-size: 14px;
     }
 
@@ -300,8 +275,7 @@ body {
 
     .seat-btn {
         padding: 4px 2px;
-        min-height: 40px;
-        gap: 1px;
+        aspect-ratio: 1.3;
         border-radius: 5px;
     }
 
@@ -311,7 +285,6 @@ body {
 
     .seat-player-name {
         font-size: 9px;
-        min-height: 9px;
     }
 
     .workspace-footer {
@@ -319,7 +292,7 @@ body {
     }
 
     .btn-end-shift {
-        padding: 12px;
+        padding: 10px;
         font-size: 14px;
     }
 }
