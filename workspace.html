@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <title>Рабочее место дилера</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
-    <link rel="stylesheet" href="css/style.css?v=13">
+    <link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
     <div class="workspace-container">
@@ -27,7 +27,8 @@
 
         <main class="workspace-main">
             <div class="poker-table-container">
-                <svg class="poker-table-svg" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+                <!-- viewBox обрезан точно по контуру стола с кнопками -->
+                <svg class="poker-table-svg" viewBox="60 0 1280 800" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
                     <defs>
                         <radialGradient id="feltGradient" cx="50%" cy="50%" r="50%">
                             <stop offset="0%" style="stop-color:#2d8b5a;stop-opacity:1" />
@@ -55,7 +56,7 @@
                           fill="url(#feltGradient)" stroke="#0a3d1a" stroke-width="4"
                           transform="translate(700,400) scale(0.9) translate(-700,-400)"/>
 
-                    <!-- Места игроков: увеличенные кнопки -->
+                    <!-- Места игроков -->
                     <g class="player-seat" data-seat="0">
                         <circle cx="420" cy="700" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
                         <circle cx="420" cy="700" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
@@ -102,7 +103,7 @@
                         <text x="980" y="715" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">9</text>
                     </g>
 
-                    <!-- Кнопка дилера: увеличенная -->
+                    <!-- Кнопка дилера -->
                     <g class="dealer-position" id="dealerBtn">
                         <circle cx="700" cy="640" r="120" fill="#27ae60" stroke="#fff" stroke-width="8" filter="url(#dropShadow)"/>
                         <text x="700" y="625" text-anchor="middle" fill="#fff" font-size="38" font-weight="bold">НОВАЯ</text>
@@ -122,12 +123,12 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=13"></script>
-    <script src="js/auth.js?v=13"></script>
+    <script src="js/firebase-config.js?v=14"></script>
+    <script src="js/auth.js?v=14"></script>
     <script>
         checkAuth(true).then(() => {
             const script = document.createElement('script');
-            script.src = 'js/workspace.js?v=13';
+            script.src = 'js/workspace.js?v=14';
             document.body.appendChild(script);
         });
     </script>
