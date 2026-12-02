@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <title>Рабочее место дилера</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
-    <link rel="stylesheet" href="css/style.css?v=18">
+    <link rel="stylesheet" href="css/style.css?v=20">
 </head>
 <body>
     <div class="workspace-container">
@@ -19,97 +19,61 @@
             </div>
             <div class="header-stats">
                 <div class="stat-box">
-                    <div class="stat-label">Раздач за смену</div>
+                    <div class="stat-label">Раздач</div>
                     <div class="stat-value" id="dealsCount">0</div>
                 </div>
             </div>
         </header>
 
         <main class="workspace-main">
-            <div class="poker-table-container">
-                <svg class="poker-table-svg" viewBox="0 0 1400 800" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <radialGradient id="feltGradient" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" style="stop-color:#2d8b5a;stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:#1a5c3a;stop-opacity:1" />
-                        </radialGradient>
-                        <linearGradient id="railGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" style="stop-color:#2a2a2a;stop-opacity:1" />
-                            <stop offset="50%" style="stop-color:#1a1a1a;stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:#0a0a0a;stop-opacity:1" />
-                        </linearGradient>
-                        <filter id="dropShadow">
-                            <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
-                            <feOffset dx="0" dy="6" result="offsetblur"/>
-                            <feComponentTransfer><feFuncA type="linear" slope="0.4"/></feComponentTransfer>
-                            <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-                        </filter>
-                    </defs>
+            <!-- Кнопка новой раздачи (широкая, сверху) -->
+            <button id="dealerBtn" class="btn-deal">
+                НОВАЯ РАЗДАЧА
+            </button>
 
-                    <path d="M 100 400 C 100 220 340 80 700 80 C 1060 80 1300 220 1300 400 C 1300 600 1120 720 900 720 C 760 600 640 600 500 720 C 280 720 100 600 100 400 Z"
-                          fill="url(#railGradient)" stroke="#0a0a0a" stroke-width="6" filter="url(#dropShadow)"/>
-
-                    <path d="M 100 400 C 100 220 340 80 700 80 C 1060 80 1300 220 1300 400 C 1300 600 1120 720 900 720 C 760 600 640 600 500 720 C 280 720 100 600 100 400 Z"
-                          fill="url(#feltGradient)" stroke="#0a3d1a" stroke-width="4"
-                          transform="translate(700,400) scale(0.9) translate(-700,-400)"/>
-
-                    <g class="player-seat" data-seat="0">
-                        <circle cx="420" cy="700" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="420" cy="700" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="420" y="712" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">1</text>
-                    </g>
-                    <g class="player-seat" data-seat="1">
-                        <circle cx="140" cy="580" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="140" cy="580" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="140" y="592" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">2</text>
-                    </g>
-                    <g class="player-seat" data-seat="2">
-                        <circle cx="140" cy="240" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="140" cy="240" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="140" y="252" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">3</text>
-                    </g>
-                    <g class="player-seat" data-seat="3">
-                        <circle cx="360" cy="110" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="360" cy="110" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="360" y="122" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">4</text>
-                    </g>
-                    <g class="player-seat" data-seat="4">
-                        <circle cx="700" cy="80" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="700" cy="80" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="700" y="92" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">5</text>
-                    </g>
-                    <g class="player-seat" data-seat="5">
-                        <circle cx="1040" cy="110" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="1040" cy="110" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="1040" y="122" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">6</text>
-                    </g>
-                    <g class="player-seat" data-seat="6">
-                        <circle cx="1260" cy="240" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="1260" cy="240" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="1260" y="252" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">7</text>
-                    </g>
-                    <g class="player-seat" data-seat="7">
-                        <circle cx="1260" cy="580" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="1260" cy="580" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="1260" y="592" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">8</text>
-                    </g>
-                    <g class="player-seat" data-seat="8">
-                        <circle cx="980" cy="700" r="50" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="5"/>
-                        <circle cx="980" cy="700" r="34" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="3"/>
-                        <text x="980" y="712" text-anchor="middle" fill="#f39c12" font-size="30" font-weight="bold">9</text>
-                    </g>
-
-                    <g class="dealer-position" id="dealerBtn">
-                        <circle cx="700" cy="640" r="85" fill="#27ae60" stroke="#fff" stroke-width="7" filter="url(#dropShadow)"/>
-                        <text x="700" y="632" text-anchor="middle" fill="#fff" font-size="26" font-weight="bold">НОВАЯ</text>
-                        <text x="700" y="660" text-anchor="middle" fill="#fff" font-size="26" font-weight="bold">РАЗДАЧА</text>
-                    </g>
-                </svg>
+            <!-- Сетка мест с именами игроков -->
+            <div class="seats-grid" id="seatsGrid">
+                <button class="seat-btn empty" data-seat="0">
+                    <span class="seat-number">SIT 1</span>
+                    <span class="seat-player-name"></span>
+                </button>
+                <button class="seat-btn empty" data-seat="1">
+                    <span class="seat-number">SIT 2</span>
+                    <span class="seat-player-name"></span>
+                </button>
+                <button class="seat-btn empty" data-seat="2">
+                    <span class="seat-number">SIT 3</span>
+                    <span class="seat-player-name"></span>
+                </button>
+                <button class="seat-btn empty" data-seat="3">
+                    <span class="seat-number">SIT 4</span>
+                    <span class="seat-player-name"></span>
+                </button>
+                <button class="seat-btn empty" data-seat="4">
+                    <span class="seat-number">SIT 5</span>
+                    <span class="seat-player-name"></span>
+                </button>
+                <button class="seat-btn empty" data-seat="5">
+                    <span class="seat-number">SIT 6</span>
+                    <span class="seat-player-name"></span>
+                </button>
+                <button class="seat-btn empty" data-seat="6">
+                    <span class="seat-number">SIT 7</span>
+                    <span class="seat-player-name"></span>
+                </button>
+                <button class="seat-btn empty" data-seat="7">
+                    <span class="seat-number">SIT 8</span>
+                    <span class="seat-player-name"></span>
+                </button>
+                <button class="seat-btn empty" data-seat="8">
+                    <span class="seat-number">SIT 9</span>
+                    <span class="seat-player-name"></span>
+                </button>
             </div>
         </main>
 
         <footer class="workspace-footer">
-            <button id="endShiftBtn" class="btn-large btn-danger">
+            <button id="endShiftBtn" class="btn-end-shift">
                 Завершить смену
             </button>
         </footer>
@@ -118,8 +82,8 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=18"></script>
-    <script src="js/auth.js?v=18"></script>
-    <script src="js/workspace.js?v=18"></script>
+    <script src="js/firebase-config.js?v=20"></script>
+    <script src="js/auth.js?v=20"></script>
+    <script src="js/workspace.js?v=20"></script>
 </body>
 </html>
