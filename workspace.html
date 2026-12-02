@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <title>Рабочее место дилера</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
-    <link rel="stylesheet" href="css/style.css?v=14">
+    <link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body>
     <div class="workspace-container">
@@ -26,95 +26,29 @@
         </header>
 
         <main class="workspace-main">
-            <div class="poker-table-container">
-                <!-- viewBox обрезан точно по контуру стола с кнопками -->
-                <svg class="poker-table-svg" viewBox="60 0 1280 800" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <radialGradient id="feltGradient" cx="50%" cy="50%" r="50%">
-                            <stop offset="0%" style="stop-color:#2d8b5a;stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:#1a5c3a;stop-opacity:1" />
-                        </radialGradient>
-                        <linearGradient id="railGradient" x1="0%" y1="0%" x2="0%" y2="100%">
-                            <stop offset="0%" style="stop-color:#2a2a2a;stop-opacity:1" />
-                            <stop offset="50%" style="stop-color:#1a1a1a;stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:#0a0a0a;stop-opacity:1" />
-                        </linearGradient>
-                        <filter id="dropShadow">
-                            <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
-                            <feOffset dx="0" dy="6" result="offsetblur"/>
-                            <feComponentTransfer><feFuncA type="linear" slope="0.4"/></feComponentTransfer>
-                            <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-                        </filter>
-                    </defs>
+            <div class="controls-container">
+                <!-- Кнопка новой раздачи -->
+                <button id="dealerBtn" class="btn-deal">
+                    НОВАЯ РАЗДАЧА
+                </button>
 
-                    <!-- Внешняя рамка стола с вырезом под дилера -->
-                    <path d="M 100 400 C 100 220 340 80 700 80 C 1060 80 1300 220 1300 400 C 1300 600 1120 720 900 720 C 760 600 640 600 500 720 C 280 720 100 600 100 400 Z"
-                          fill="url(#railGradient)" stroke="#0a0a0a" stroke-width="6" filter="url(#dropShadow)"/>
-
-                    <!-- Внутреннее сукно -->
-                    <path d="M 100 400 C 100 220 340 80 700 80 C 1060 80 1300 220 1300 400 C 1300 600 1120 720 900 720 C 760 600 640 600 500 720 C 280 720 100 600 100 400 Z"
-                          fill="url(#feltGradient)" stroke="#0a3d1a" stroke-width="4"
-                          transform="translate(700,400) scale(0.9) translate(-700,-400)"/>
-
-                    <!-- Места игроков -->
-                    <g class="player-seat" data-seat="0">
-                        <circle cx="420" cy="700" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
-                        <circle cx="420" cy="700" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
-                        <text x="420" y="715" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">1</text>
-                    </g>
-                    <g class="player-seat" data-seat="1">
-                        <circle cx="140" cy="580" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
-                        <circle cx="140" cy="580" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
-                        <text x="140" y="595" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">2</text>
-                    </g>
-                    <g class="player-seat" data-seat="2">
-                        <circle cx="140" cy="240" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
-                        <circle cx="140" cy="240" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
-                        <text x="140" y="255" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">3</text>
-                    </g>
-                    <g class="player-seat" data-seat="3">
-                        <circle cx="360" cy="110" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
-                        <circle cx="360" cy="110" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
-                        <text x="360" y="125" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">4</text>
-                    </g>
-                    <g class="player-seat" data-seat="4">
-                        <circle cx="700" cy="80" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
-                        <circle cx="700" cy="80" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
-                        <text x="700" y="95" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">5</text>
-                    </g>
-                    <g class="player-seat" data-seat="5">
-                        <circle cx="1040" cy="110" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
-                        <circle cx="1040" cy="110" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
-                        <text x="1040" y="125" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">6</text>
-                    </g>
-                    <g class="player-seat" data-seat="6">
-                        <circle cx="1260" cy="240" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
-                        <circle cx="1260" cy="240" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
-                        <text x="1260" y="255" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">7</text>
-                    </g>
-                    <g class="player-seat" data-seat="7">
-                        <circle cx="1260" cy="580" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
-                        <circle cx="1260" cy="580" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
-                        <text x="1260" y="595" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">8</text>
-                    </g>
-                    <g class="player-seat" data-seat="8">
-                        <circle cx="980" cy="700" r="70" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="6"/>
-                        <circle cx="980" cy="700" r="50" fill="#1a1a1a" stroke="#3a3a3a" stroke-width="4"/>
-                        <text x="980" y="715" text-anchor="middle" fill="#f39c12" font-size="45" font-weight="bold">9</text>
-                    </g>
-
-                    <!-- Кнопка дилера -->
-                    <g class="dealer-position" id="dealerBtn">
-                        <circle cx="700" cy="640" r="120" fill="#27ae60" stroke="#fff" stroke-width="8" filter="url(#dropShadow)"/>
-                        <text x="700" y="625" text-anchor="middle" fill="#fff" font-size="38" font-weight="bold">НОВАЯ</text>
-                        <text x="700" y="665" text-anchor="middle" fill="#fff" font-size="38" font-weight="bold">РАЗДАЧА</text>
-                    </g>
-                </svg>
+                <!-- Кнопки мест игроков -->
+                <div class="seats-grid">
+                    <button class="seat-btn" data-seat="0">SIT 1</button>
+                    <button class="seat-btn" data-seat="1">SIT 2</button>
+                    <button class="seat-btn" data-seat="2">SIT 3</button>
+                    <button class="seat-btn" data-seat="3">SIT 4</button>
+                    <button class="seat-btn" data-seat="4">SIT 5</button>
+                    <button class="seat-btn" data-seat="5">SIT 6</button>
+                    <button class="seat-btn" data-seat="6">SIT 7</button>
+                    <button class="seat-btn" data-seat="7">SIT 8</button>
+                    <button class="seat-btn" data-seat="8">SIT 9</button>
+                </div>
             </div>
         </main>
 
         <footer class="workspace-footer">
-            <button id="endShiftBtn" class="btn-large btn-danger">
+            <button id="endShiftBtn" class="btn-end-shift">
                 Завершить смену
             </button>
         </footer>
@@ -123,12 +57,12 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=14"></script>
-    <script src="js/auth.js?v=14"></script>
+    <script src="js/firebase-config.js?v=15"></script>
+    <script src="js/auth.js?v=15"></script>
     <script>
         checkAuth(true).then(() => {
             const script = document.createElement('script');
-            script.src = 'js/workspace.js?v=14';
+            script.src = 'js/workspace.js?v=15';
             document.body.appendChild(script);
         });
     </script>
