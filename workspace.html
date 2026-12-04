@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <title>Рабочее место дилера</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
-    <link rel="stylesheet" href="css/style.css?v=20">
+    <link rel="stylesheet" href="css/style.css?v=21">
 </head>
 <body>
     <div class="workspace-container">
@@ -26,12 +26,10 @@
         </header>
 
         <main class="workspace-main">
-            <!-- Кнопка новой раздачи (широкая, сверху) -->
             <button id="dealerBtn" class="btn-deal">
                 НОВАЯ РАЗДАЧА
             </button>
 
-            <!-- Сетка мест с именами игроков -->
             <div class="seats-grid" id="seatsGrid">
                 <button class="seat-btn empty" data-seat="0">
                     <span class="seat-number">SIT 1</span>
@@ -79,11 +77,51 @@
         </footer>
     </div>
 
+    <!-- Модалка выбора события -->
+    <div class="event-modal" id="eventModal">
+        <div class="event-modal-content">
+            <div class="event-modal-header">
+                <h3 id="eventModalTitle">Событие для SIT 1</h3>
+                <button class="event-modal-close" id="eventModalClose">✕</button>
+            </div>
+            <div class="event-modal-body">
+                <button class="event-type-btn event-sit_open" data-type="sit_open">
+                    <span class="event-icon">🚪</span>
+                    <span class="event-label">SIT OPEN</span>
+                </button>
+                <button class="event-type-btn event-hand_of_day" data-type="hand_of_day">
+                    <span class="event-icon">🌟</span>
+                    <span class="event-label">Рука дня</span>
+                </button>
+                <button class="event-type-btn event-combo_72" data-type="combo_72">
+                    <span class="event-icon">7️⃣2️⃣</span>
+                    <span class="event-label">7 и 2</span>
+                </button>
+                <button class="event-type-btn event-combo_102" data-type="combo_102">
+                    <span class="event-icon">🔟2️⃣</span>
+                    <span class="event-label">10 и 2</span>
+                </button>
+                <button class="event-type-btn event-quads" data-type="quads">
+                    <span class="event-icon">💎</span>
+                    <span class="event-label">Каре</span>
+                </button>
+                <button class="event-type-btn event-straight_flush" data-type="straight_flush">
+                    <span class="event-icon">💠</span>
+                    <span class="event-label">Стрит флеш</span>
+                </button>
+                <button class="event-type-btn event-royal_flush" data-type="royal_flush">
+                    <span class="event-icon">👑</span>
+                    <span class="event-label">Ройал флеш</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=20"></script>
-    <script src="js/auth.js?v=20"></script>
-    <script src="js/workspace.js?v=20"></script>
+    <script src="js/firebase-config.js?v=21"></script>
+    <script src="js/auth.js?v=21"></script>
+    <script src="js/workspace.js?v=21"></script>
 </body>
 </html>
