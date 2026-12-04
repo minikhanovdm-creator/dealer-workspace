@@ -21,6 +21,7 @@
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: #f5f5f5;
+    min-height: 100vh;
     color: var(--text-dark);
     overflow: hidden;
 }
@@ -28,14 +29,12 @@ body {
 .workspace-container {
     display: flex;
     flex-direction: column;
-    /* 100vh как запас, 100dvh перекрывает если поддерживается */
     height: 100vh;
     height: 100dvh;
     width: 100vw;
     overflow: hidden;
 }
 
-/* Хедер */
 .workspace-header {
     background: white;
     padding: 12px 16px;
@@ -82,7 +81,6 @@ body {
     color: var(--primary-color);
 }
 
-/* Основная область */
 .workspace-main {
     flex: 1;
     display: flex;
@@ -94,10 +92,9 @@ body {
     min-height: 0;
 }
 
-/* Кнопка новой раздачи */
 .btn-deal {
     width: 100%;
-    padding: 16px;
+    padding: 32px;
     font-size: 22px;
     font-weight: 700;
     background: var(--success-color);
@@ -111,15 +108,9 @@ body {
     flex-shrink: 0;
 }
 
-.btn-deal:hover {
-    background: #229954;
-}
+.btn-deal:hover { background: #229954; }
+.btn-deal:active { background: #1e8449; }
 
-.btn-deal:active {
-    background: #1e8449;
-}
-
-/* Сетка мест — квадратные кнопки, центрируется, не растягивается */
 .seats-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -173,14 +164,12 @@ body {
     line-height: 1.2;
 }
 
-/* Свободное место */
 .seat-btn.empty {
     border-color: #bdc3c7;
     color: #95a5a6;
     background: #fafafa;
 }
 
-/* Занятое место */
 .seat-btn.occupied {
     border-color: var(--success-color);
     color: var(--success-color);
@@ -191,7 +180,6 @@ body {
     color: var(--success-color);
 }
 
-/* SIT OPEN активен */
 .seat-btn.active {
     background: var(--danger-color);
     color: white;
@@ -208,7 +196,6 @@ body {
     50% { transform: scale(1.04); }
 }
 
-/* Футер — всегда внизу, с учётом выреза/нав-бара */
 .workspace-footer {
     background: white;
     padding: 12px;
@@ -234,78 +221,189 @@ body {
     box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
 }
 
-.btn-end-shift:hover {
-    background: #c0392b;
+.btn-end-shift:hover { background: #c0392b; }
+
+/* ============================================
+   МОДАЛКА СОБЫТИЙ
+   ============================================ */
+.event-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 2000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
 }
 
-/* Адаптивность для телефонов */
+.event-modal.show {
+    display: flex;
+}
+
+.event-modal-content {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.event-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.event-modal-header h3 {
+    color: var(--primary-color);
+    font-size: 20px;
+    margin: 0;
+}
+
+.event-modal-close {
+    background: none;
+    border: none;
+    font-size: 28px;
+    cursor: pointer;
+    color: #7f8c8d;
+    padding: 0;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s;
+}
+
+.event-modal-close:hover {
+    background: #f5f5f5;
+    color: var(--danger-color);
+}
+
+.event-modal-body {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.event-type-btn {
+    padding: 18px 12px;
+    border: 3px solid transparent;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: white;
+    font-weight: 700;
+    font-size: 15px;
+    min-height: 90px;
+    text-align: center;
+}
+
+.event-type-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.event-type-btn:active {
+    transform: translateY(0);
+}
+
+.event-icon {
+    font-size: 28px;
+}
+
+.event-label {
+    font-size: 14px;
+    letter-spacing: 0.5px;
+}
+
+/* Цвета кнопок событий */
+.event-sit_open {
+    background: var(--danger-color);
+    border-color: #c0392b;
+}
+
+.event-hand_of_day {
+    background: var(--warning-color);
+    border-color: #d68910;
+    color: #2c3e50;
+}
+
+.event-combo_72 {
+    background: #e67e22;
+    border-color: #ca6f1e;
+}
+
+.event-combo_102 {
+    background: #e67e22;
+    border-color: #ca6f1e;
+}
+
+.event-quads {
+    background: var(--info-color);
+    border-color: #2471a3;
+}
+
+.event-straight_flush {
+    background: #9b59b6;
+    border-color: #7d3c98;
+}
+
+.event-royal_flush {
+    background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);
+    border-color: #d4ac0d;
+    color: #2c3e50;
+}
+
+/* Адаптивность */
 @media (max-width: 480px) {
-    .workspace-header {
-        padding: 8px 12px;
+    .workspace-header { padding: 8px 12px; }
+    .header-info h2 { font-size: 17px; }
+    .header-info p { font-size: 13px; }
+    .stat-value { font-size: 22px; }
+    .stat-box { padding: 6px 10px; }
+    .stat-label { font-size: 11px; }
+    .workspace-main { padding: 8px; gap: 8px; }
+    .btn-deal { padding: 28px; font-size: 19px; }
+    .seats-grid { gap: 6px; max-width: none; }
+    .seat-btn { padding: 6px 4px; gap: 3px; aspect-ratio: 1; }
+    .seat-number { font-size: 16px; }
+    .seat-player-name { font-size: 13px; }
+    .workspace-footer { padding: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .btn-end-shift { padding: 14px; font-size: 17px; }
+
+    .event-modal-body {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 15px;
     }
 
-    .header-info h2 {
-        font-size: 17px;
+    .event-type-btn {
+        flex-direction: row;
+        min-height: 60px;
+        padding: 14px 16px;
+        gap: 12px;
     }
 
-    .header-info p {
-        font-size: 13px;
-    }
-
-    .stat-value {
-        font-size: 22px;
-    }
-
-    .stat-box {
-        padding: 6px 10px;
-    }
-
-    .stat-label {
-        font-size: 11px;
-    }
-
-    .workspace-main {
-        padding: 8px;
-        gap: 8px;
-    }
-
-    .btn-deal {
-        padding: 28px;
-        font-size: 19px;
-    }
-
-    .seats-grid {
-        gap: 6px;
-        max-width: none;
-    }
-
-    .seat-btn {
-        padding: 6px 4px;
-        gap: 3px;
-        aspect-ratio: 1;
-    }
-
-    .seat-number {
-        font-size: 16px;
-    }
-
-    .seat-player-name {
-        font-size: 13px;
-    }
-
-    .workspace-footer {
-        padding: 8px;
-        padding-bottom: calc(8px + env(safe-area-inset-bottom));
-    }
-
-    .btn-end-shift {
-        padding: 14px;
-        font-size: 17px;
-    }
+    .event-icon { font-size: 24px; }
+    .event-label { font-size: 16px; }
 }
 
 @media (max-width: 768px) {
-    body {
-        touch-action: manipulation;
-    }
+    body { touch-action: manipulation; }
 }
