@@ -6,9 +6,6 @@ function initWorkspace() {
     const dealerName = localStorage.getItem('dealerName');
     const tableId = localStorage.getItem('tableId');
 
-    console.log('dealerName:', dealerName);
-    console.log('tableId:', tableId);
-
     if (!dealerName || !tableId) {
         console.warn('Нет данных в localStorage, переход на dealer.html');
         window.location.replace('dealer.html');
@@ -16,6 +13,7 @@ function initWorkspace() {
     }
 
     const tableKey = tableId === 'final' ? 'table_final' : `table_${tableId}`;
+    const tableTitle = tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`;
 
     const dealerNameEl = document.getElementById('dealerName');
     const tableNumberEl = document.getElementById('tableNumber');
@@ -23,6 +21,14 @@ function initWorkspace() {
     const endShiftBtn = document.getElementById('endShiftBtn');
     const dealerBtn = document.getElementById('dealerBtn');
     const seatButtons = document.querySelectorAll('.seat-btn');
+
+    // Модалка событий
+    const eventModal = document.getElementById('eventModal');
+    const eventModalTitle = document.getElementById('eventModalTitle');
+    const eventModalClose = document.getElementById('eventModalClose');
+    const eventTypeBtns = document.querySelectorAll('.event-type-btn');
+
+    let selectedSeatIndex = null;
 
     if (!dealerNameEl || !tableNumberEl || !dealsCountEl || !endShiftBtn || !dealerBtn) {
         console.error('❌ Не найдены необходимые элементы DOM!');
@@ -54,24 +60,17 @@ function initWorkspace() {
         }, 500);
     }
 
-    // Обновление кнопок мест (имена + SIT OPEN)
     function updateSeats(data) {
         const players = data.players || Array(9).fill('');
-        const sitOpen = data.sitOpen || Array(9).fill(false);
 
         seatButtons.forEach((btn, index) => {
             const playerName = players[index] ? players[index].trim() : '';
-            const isOpen = sitOpen[index];
-
             const nameEl = btn.querySelector('.seat-player-name');
             if (nameEl) nameEl.textContent = playerName;
 
-            // Сброс классов
             btn.classList.remove('empty', 'occupied', 'active');
 
-            if (isOpen) {
-                btn.classList.add('active');
-            } else if (playerName) {
+            if (playerName) {
                 btn.classList.add('occupied');
             } else {
                 btn.classList.add('empty');
@@ -79,7 +78,77 @@ function initWorkspace() {
         });
     }
 
+    // Открыть модалку событий
+    function openEventModal(seatIndex) {
+        selectedSeatIndex = seatIndex;
+        const playerName = seatButtons[seatIndex].querySelector('.seat-player-name').textContent;
+        eventModalTitle.textContent = `SIT ${seatIndex + 1}${playerName ? ' — ' + playerName : ''}`;
+        eventModal.classList.add('show');
+    }
+
+    function closeEventModal() {
+        eventModal.classList.remove('show');
+        selectedSeatIndex = null;
+    }
+
+    // Закрытие модалки
+    eventModalClose.addEventListener('click', closeEventModal);
+    eventModal.addEventListener('click', (e) => {
+        if (e.target === eventModal) closeEventModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && eventModal.classList.contains('show')) {
+            closeEventModal();
+        }
+    });
+
+    // Обработчики кнопок событий
+    eventTypeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (selectedSeatIndex === null) return;
+            const eventType = btn.dataset.type;
+            sendEvent(eventType, selectedSeatIndex);
+            closeEventModal();
+        });
+    });
+
+    // Отправка события в Firebase
+    function sendEvent(eventType, seatIndex) {
+        if (!dataLoaded) {
+            alert('Данные ещё не загружены. Подождите несколько секунд.');
+            return;
+        }
+
+        const players = currentPlayers || Array(9).fill('');
+        const playerName = players[seatIndex] ? players[seatIndex].trim() : '';
+
+        const eventRecord = {
+            type: eventType,
+            tableId: tableId,
+            tableTitle: tableTitle,
+            seatIndex: seatIndex,
+            seatNumber: seatIndex + 1,
+            dealer: dealerName,
+            playerName: playerName,
+            timestamp: new Date().toISOString(),
+            handled: false
+        };
+
+        console.log('📨 Отправка события:', eventRecord);
+
+        database.ref('events').push(eventRecord)
+            .then(() => {
+                console.log('✅ Событие записано:', eventType);
+            })
+            .catch((error) => {
+                console.error('❌ Ошибка записи события:', error);
+                alert('Ошибка при отправке события');
+            });
+    }
+
     // Слушаем изменения по своему столу
+    let currentPlayers = Array(9).fill('');
+
     database.ref(`tables/${tableKey}`).on('value', (snapshot) => {
         const data = snapshot.val();
 
@@ -88,7 +157,6 @@ function initWorkspace() {
             return;
         }
 
-        // Проверяем, что смена всё ещё наша
         if (dataLoaded && (!data.shiftStarted || data.dealer !== dealerName)) {
             if (!data.shiftStarted) {
                 handleShiftLost('Смена была завершена');
@@ -98,13 +166,13 @@ function initWorkspace() {
             return;
         }
 
-        // Если при первой загрузке стол занят другим — уходим
         if (!dataLoaded && data.shiftStarted && data.dealer !== dealerName) {
             handleShiftLost('На столе уже работает другой дилер');
             return;
         }
 
         dataLoaded = true;
+        currentPlayers = data.players || Array(9).fill('');
         console.log('📊 Данные стола загружены:', data);
 
         dealsCountEl.textContent = data.dealsCount || 0;
@@ -121,7 +189,6 @@ function initWorkspace() {
     dealerBtn.addEventListener('click', (e) => {
         e.preventDefault();
         if (shiftLost) return;
-        console.log('🎴 КЛИК по кнопке "Новая раздача"');
 
         if (!dataLoaded) {
             alert('Данные ещё не загружены. Подождите несколько секунд.');
@@ -140,23 +207,13 @@ function initWorkspace() {
         setTimeout(() => { dealerBtn.style.transform = 'scale(1)'; }, 150);
     });
 
-    // Кнопки мест (SIT OPEN)
+    // Кнопки мест — теперь открывают модалку
     seatButtons.forEach((btn, index) => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             if (shiftLost) return;
-            console.log(`🪑 КЛИК по SIT OPEN #${index + 1}`);
-
-            if (!dataLoaded) {
-                alert('Данные ещё не загружены. Подождите несколько секунд.');
-                return;
-            }
-
-            database.ref(`tables/${tableKey}/sitOpen/${index}`).set(true).then(() => {
-                console.log(`✅ SIT OPEN #${index + 1} активирован`);
-            }).catch((error) => {
-                console.error(`❌ Ошибка при активации SIT OPEN #${index + 1}:`, error);
-            });
+            console.log(`🪑 Клик по месту #${index + 1} — открываем модалку`);
+            openEventModal(index);
         });
     });
 
@@ -164,63 +221,48 @@ function initWorkspace() {
     endShiftBtn.addEventListener('click', (e) => {
         e.preventDefault();
         if (shiftLost) return;
-        console.log('=== 🛑 НАЧАЛО ЗАВЕРШЕНИЯ СМЕНЫ ===');
 
         const confirmed = confirm('Вы уверены, что хотите завершить смену?');
-        if (!confirmed) {
-            console.log('Пользователь отменил завершение смены');
-            return;
-        }
+        if (!confirmed) return;
 
         database.ref(`tables/${tableKey}`).once('value').then((snap) => {
             const d = snap.val() || {};
 
-            // Защита от дубля
             if (!d.shiftStarted || d.dealer !== dealerName) {
-                console.warn('🚫 Смена уже завершена или перехвачена.');
                 alert('Ваша смена уже была завершена. Возврат на экран входа.');
                 localStorage.clear();
                 setTimeout(() => { window.location.replace('dealer.html'); }, 300);
                 return;
             }
 
-            console.log('📋 Данные перед завершением смены:', d);
-
             const startTime = d.shiftStartTime || new Date().toISOString();
             const endTime = new Date().toISOString();
-            const durationMinutes = Math.max(
-                0,
-                Math.round((new Date(endTime) - new Date(startTime)) / 60000)
-            );
+            const durationMinutes = Math.max(0, Math.round((new Date(endTime) - new Date(startTime)) / 60000));
 
             const shiftRecord = {
                 dealer: d.dealer || dealerName,
                 tableId: tableId,
-                tableTitle: tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`,
+                tableTitle: tableTitle,
                 startTime: startTime,
                 endTime: endTime,
                 durationMinutes: durationMinutes,
                 dealsCount: d.dealsCount || 0
             };
 
-            console.log('💾 Записываем в историю:', shiftRecord);
-
             database.ref('shifts').push(shiftRecord).then(() => {
-                console.log('✅ История записана успешно');
                 return database.ref(`tables/${tableKey}`).update({
                     dealer: null,
                     shiftStarted: false,
                     shiftStartTime: null,
                     dealsCount: 0,
-                    sitOpen: [false, false, false, false, false, false, false, false, false]
+                    players: Array(9).fill('')
                 });
             }).then(() => {
-                console.log('✅ Стол обнулен');
                 localStorage.clear();
                 setTimeout(() => { window.location.replace('dealer.html'); }, 300);
             }).catch((error) => {
                 console.error('❌ Ошибка при завершении смены:', error);
-                alert('Произошла ошибка при завершении смены. Попробуйте ещё раз.');
+                alert('Произошла ошибка при завершении смены.');
             });
         }).catch((error) => {
             console.error('❌ Ошибка получения данных стола:', error);
@@ -232,9 +274,7 @@ function initWorkspace() {
 }
 
 if (document.readyState === 'loading') {
-    console.log('⏳ DOM ещё загружается, ждём...');
     document.addEventListener('DOMContentLoaded', initWorkspace);
 } else {
-    console.log('✅ DOM уже готов, запускаем сразу');
     initWorkspace();
 }
