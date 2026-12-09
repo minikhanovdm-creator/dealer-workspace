@@ -6,6 +6,35 @@
     <title>Рабочее место дилера</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
     <style>
+        :root {
+            --bg-color: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            --card-bg: white;
+            --text-color: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --dealer-btn-bg: #27ae60;
+            --dealer-btn-hover: #229954;
+            --manager-btn-bg: #3498db;
+            --manager-btn-hover: #2980b9;
+            --logout-btn-bg: #e74c3c;
+            --logout-btn-hover: #c0392b;
+            --shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        /* Тёмная тема */
+        body.dark-theme {
+            --bg-color: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            --card-bg: #1e2a3a;
+            --text-color: #ecf0f1;
+            --text-secondary: #95a5a6;
+            --dealer-btn-bg: #2ecc71;
+            --dealer-btn-hover: #27ae60;
+            --manager-btn-bg: #5dade2;
+            --manager-btn-hover: #3498db;
+            --logout-btn-bg: #e74c3c;
+            --logout-btn-hover: #c0392b;
+            --shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -14,33 +43,37 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            background: var(--bg-color);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
+            transition: background 0.3s;
         }
 
         .container {
-            background: white;
+            background: var(--card-bg);
             padding: 50px;
             border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            box-shadow: var(--shadow);
             text-align: center;
             max-width: 500px;
             width: 90%;
+            transition: background 0.3s, box-shadow 0.3s;
         }
 
         h1 {
-            color: #2c3e50;
+            color: var(--text-color);
             margin-bottom: 10px;
             font-size: 28px;
+            transition: color 0.3s;
         }
 
         .user-info {
-            color: #7f8c8d;
+            color: var(--text-secondary);
             font-size: 14px;
             margin-bottom: 30px;
+            transition: color 0.3s;
         }
 
         .role-buttons {
@@ -63,20 +96,20 @@
         }
 
         .role-btn.dealer {
-            background: #27ae60;
+            background: var(--dealer-btn-bg);
         }
 
         .role-btn.dealer:hover {
-            background: #229954;
+            background: var(--dealer-btn-hover);
             transform: translateY(-3px);
         }
 
         .role-btn.manager {
-            background: #3498db;
+            background: var(--manager-btn-bg);
         }
 
         .role-btn.manager:hover {
-            background: #2980b9;
+            background: var(--manager-btn-hover);
             transform: translateY(-3px);
         }
 
@@ -90,7 +123,7 @@
         .logout-btn {
             margin-top: 30px;
             padding: 12px 30px;
-            background: #e74c3c;
+            background: var(--logout-btn-bg);
             color: white;
             border: none;
             border-radius: 8px;
@@ -100,7 +133,84 @@
         }
 
         .logout-btn:hover {
-            background: #c0392b;
+            background: var(--logout-btn-hover);
+        }
+
+        /* Переключатель темы */
+        .theme-toggle-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+            transition: color 0.3s;
+        }
+
+        .theme-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+            display: inline-block;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.3s;
+            border-radius: 26px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        .theme-switch input:checked + .slider {
+            background-color: #3498db;
+        }
+
+        .theme-switch input:checked + .slider:before {
+            transform: translateX(24px);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .role-btn {
+                padding: 20px;
+                font-size: 18px;
+            }
         }
     </style>
 </head>
@@ -121,14 +231,42 @@
         </div>
 
         <button class="logout-btn" onclick="logout()">🚪 Выйти из системы</button>
+
+        <!-- Переключатель темы -->
+        <div class="theme-toggle-container">
+            <label class="theme-toggle-label" for="themeToggle">☀️ Светлая</label>
+            <label class="theme-switch">
+                <input type="checkbox" id="themeToggle">
+                <span class="slider"></span>
+            </label>
+            <label class="theme-toggle-label" for="themeToggle">Тёмная 🌙</label>
+        </div>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=10"></script>
-    <script src="js/auth.js?v=10"></script>
+    <script src="js/firebase-config.js?v=22"></script>
+    <script src="js/auth.js?v=22"></script>
     <script>
-        // Проверяем авторизацию
+        // Применяем тему при загрузке
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-theme');
+            document.getElementById('themeToggle').checked = true;
+        }
+
+        // Обработчик переключения темы
+        document.getElementById('themeToggle').addEventListener('change', (e) => {
+            if (e.target.checked) {
+                document.body.classList.add('dark-theme');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.body.classList.remove('dark-theme');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // Проверка авторизации
         checkAuth(true).then((user) => {
             if (user) {
                 document.getElementById('userInfo').textContent = `Вы вошли как: ${user.email}`;
