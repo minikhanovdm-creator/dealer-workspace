@@ -243,16 +243,38 @@
         </div>
     </div>
 
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+           <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=23"></script>
-    <script src="js/auth.js?v=23"></script>
+    <script src="js/firebase-config.js?v=26"></script>
+    <script src="js/auth.js?v=26"></script>
     <script src="js/theme.js?v=1"></script>
     <script>
-        // Переключатель темы — только на главной странице
+        // Ждем полной загрузки и авторизации
+        checkAuth().then((user) => {
+            if (user) {
+                // 1. Обновляем текст профиля
+                const userInfoEl = document.getElementById('userInfo');
+                if (userInfoEl) {
+                    const roleName = user.role === 'manager' ? 'Менеджер' : 'Дилер';
+                    userInfoEl.textContent = `Вы вошли как: ${user.email} (${roleName})`;
+                }
+
+                // 2. Скрываем кнопку менеджера, если роль не manager
+                const managerBtn = document.querySelector('.role-btn.manager');
+                if (user.role !== 'manager' && managerBtn) {
+                    managerBtn.style.display = 'none';
+                } else if (user.role === 'manager' && managerBtn) {
+                    // На всякий случай показываем, если вдруг было скрыто
+                    managerBtn.style.display = 'block';
+                }
+            }
+        }).catch((error) => {
+            console.error('Ошибка при загрузке профиля:', error);
+            document.getElementById('userInfo').textContent = 'Ошибка загрузки профиля';
+        });
+
+        // Переключатель темы (остается вне checkAuth, так как работает с localStorage)
         const themeToggle = document.getElementById('themeToggle');
-        
-        // Устанавливаем начальное состояние переключателя
         if (localStorage.getItem('theme') === 'dark') {
             themeToggle.checked = true;
         }
@@ -266,21 +288,9 @@
                 localStorage.setItem('theme', 'light');
             }
         });
-
-        // Проверка авторизации
-       checkAuth().then((user) => {
-    if (user) {
-        document.getElementById('userInfo').textContent = 
-            `Вы вошли как: ${user.email} (${user.role === 'manager' ? 'Менеджер' : 'Дилер'})`;
-        
-        // Скрываем кнопку менеджера, если роль != manager
-        const managerBtn = document.querySelector('.role-btn.manager');
-        if (user.role !== 'manager' && managerBtn) {
-            managerBtn.style.display = 'none';
-        }
-    }
-});
     </script>
+</body>
+</html>
 </body>
 </html>
 </body>
