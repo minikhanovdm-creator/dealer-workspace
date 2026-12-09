@@ -243,37 +243,45 @@
         </div>
     </div>
 
-           <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=26"></script>
-    <script src="js/auth.js?v=26"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script> <!-- Добавили базу данных -->
+    <script src="js/firebase-config.js?v=27"></script>
+    <script src="js/auth.js?v=27"></script>
     <script src="js/theme.js?v=1"></script>
     <script>
-        // Ждем полной загрузки и авторизации
-        checkAuth().then((user) => {
-            if (user) {
-                // 1. Обновляем текст профиля
-                const userInfoEl = document.getElementById('userInfo');
-                if (userInfoEl) {
-                    const roleName = user.role === 'manager' ? 'Менеджер' : 'Дилер';
-                    userInfoEl.textContent = `Вы вошли как: ${user.email} (${roleName})`;
-                }
-
-                // 2. Скрываем кнопку менеджера, если роль не manager
-                const managerBtn = document.querySelector('.role-btn.manager');
-                if (user.role !== 'manager' && managerBtn) {
-                    managerBtn.style.display = 'none';
-                } else if (user.role === 'manager' && managerBtn) {
-                    // На всякий случай показываем, если вдруг было скрыто
-                    managerBtn.style.display = 'block';
-                }
+        const userInfoEl = document.getElementById('userInfo');
+        
+        // Функция обновления интерфейса
+        function updateUI(user) {
+            if (!user) return;
+            
+            const roleName = user.role === 'manager' ? 'Менеджер' : 'Дилер';
+            userInfoEl.textContent = `Вы вошли как: ${user.email} (${roleName})`;
+            
+            const managerBtn = document.querySelector('.role-btn.manager');
+            if (managerBtn) {
+                managerBtn.style.display = (user.role === 'manager') ? 'block' : 'none';
             }
+        }
+
+        // Попытка загрузить профиль
+        checkAuth().then((user) => {
+            console.log('✅ Данные пользователя получены:', user);
+            updateUI(user);
         }).catch((error) => {
-            console.error('Ошибка при загрузке профиля:', error);
-            document.getElementById('userInfo').textContent = 'Ошибка загрузки профиля';
+            console.error('❌ Ошибка checkAuth:', error);
+            userInfoEl.textContent = 'Ошибка: ' + (error.message || 'Не удалось загрузить роль');
+            
+            // Аварийный вариант: если база недоступна, пробуем взять данные из localStorage
+            // или просто показываем email из auth
+            const fallbackUser = firebase.auth().currentUser;
+            if (fallbackUser) {
+                 userInfoEl.textContent = `Вы вошли как: ${fallbackUser.email} (Роль не загружена)`;
+            }
         });
 
-        // Переключатель темы (остается вне checkAuth, так как работает с localStorage)
+        // Переключатель темы
         const themeToggle = document.getElementById('themeToggle');
         if (localStorage.getItem('theme') === 'dark') {
             themeToggle.checked = true;
@@ -289,9 +297,5 @@
             }
         });
     </script>
-</body>
-</html>
-</body>
-</html>
 </body>
 </html>
