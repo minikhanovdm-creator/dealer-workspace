@@ -5,30 +5,75 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Рабочее место дилера - Вход</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
-    <link rel="stylesheet" href="css/style.css?v=9">
     <style>
-        .login-container {
+        /* Базовые переменные для светлой темы */
+        :root {
+            --login-bg: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            --login-box-bg: white;
+            --login-text: #2c3e50;
+            --login-border: #ddd;
+            --login-btn-bg: #27ae60;
+            --login-btn-hover: #229954;
+            --login-btn-disabled: #95a5a6;
+            --table-btn-border: #2c3e50;
+            --table-btn-bg: white;
+            --table-btn-color: #2c3e50;
+            --final-btn-bg: #f39c12;
+            --final-btn-hover: #e67e22;
+        }
+
+        /* Тёмная тема для страницы входа */
+        body.dark-theme {
+            --login-bg: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            --login-box-bg: #1e2a3a;
+            --login-text: #ecf0f1;
+            --login-border: #4a5568;
+            --login-btn-bg: #2ecc71;
+            --login-btn-hover: #27ae60;
+            --login-btn-disabled: #4a5568;
+            --table-btn-border: #5dade2;
+            --table-btn-bg: #2c3e50;
+            --table-btn-color: #ecf0f1;
+            --final-btn-bg: #f39c12;
+            --final-btn-hover: #e67e22;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--login-bg);
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
             padding: 20px;
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            transition: background 0.3s;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 600px;
         }
 
         .login-box {
-            background: white;
+            background: var(--login-box-bg);
             padding: 40px;
             border-radius: 12px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-            max-width: 600px;
-            width: 100%;
+            transition: background 0.3s, box-shadow 0.3s;
         }
 
         .login-box h1 {
             text-align: center;
             margin-bottom: 30px;
-            color: #2c3e50;
+            color: var(--login-text);
+            font-size: 24px;
+            transition: color 0.3s;
         }
 
         .form-group {
@@ -39,16 +84,20 @@
             display: block;
             margin-bottom: 10px;
             font-weight: 600;
-            color: #2c3e50;
+            color: var(--login-text);
+            font-size: 15px;
+            transition: color 0.3s;
         }
 
         .form-group input {
             width: 100%;
             padding: 12px;
-            border: 2px solid #ddd;
+            border: 2px solid var(--login-border);
             border-radius: 8px;
             font-size: 16px;
-            transition: border-color 0.3s;
+            background: var(--login-box-bg);
+            color: var(--login-text);
+            transition: all 0.3s;
         }
 
         .form-group input:focus {
@@ -64,9 +113,9 @@
 
         .table-btn {
             padding: 15px;
-            border: 2px solid #2c3e50;
-            background: white;
-            color: #2c3e50;
+            border: 2px solid var(--table-btn-border);
+            background: var(--table-btn-bg);
+            color: var(--table-btn-color);
             border-radius: 8px;
             font-size: 14px;
             font-weight: 600;
@@ -75,30 +124,30 @@
         }
 
         .table-btn:hover {
-            background: #2c3e50;
+            background: var(--table-btn-border);
             color: white;
         }
 
         .table-btn.selected {
-            background: #2c3e50;
+            background: var(--table-btn-border);
             color: white;
         }
 
         .table-btn.final-table {
             grid-column: span 4;
-            background: #f39c12;
+            background: var(--final-btn-bg);
             color: white;
-            border-color: #f39c12;
+            border-color: var(--final-btn-bg);
         }
 
         .table-btn.final-table:hover {
-            background: #e67e22;
+            background: var(--final-btn-hover);
         }
 
         .btn-primary {
             width: 100%;
             padding: 15px;
-            background: #27ae60;
+            background: var(--login-btn-bg);
             color: white;
             border: none;
             border-radius: 8px;
@@ -106,14 +155,15 @@
             font-weight: 600;
             cursor: pointer;
             transition: background 0.3s;
+            margin-top: 10px;
         }
 
         .btn-primary:hover:not(:disabled) {
-            background: #229954;
+            background: var(--login-btn-hover);
         }
 
         .btn-primary:disabled {
-            background: #95a5a6;
+            background: var(--login-btn-disabled);
             cursor: not-allowed;
         }
 
@@ -124,6 +174,14 @@
 
             .table-btn.final-table {
                 grid-column: span 3;
+            }
+
+            .login-box {
+                padding: 25px;
+            }
+
+            .login-box h1 {
+                font-size: 20px;
             }
         }
     </style>
@@ -160,12 +218,13 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=9"></script>
-    <script src="js/auth.js?v=9"></script>
+    <script src="js/firebase-config.js?v=23"></script>
+    <script src="js/auth.js?v=23"></script>
+    <script src="js/theme.js?v=1"></script>
     <script>
         checkAuth(true).then(() => {
             const script = document.createElement('script');
-            script.src = 'js/login.js?v=9';
+            script.src = 'js/login.js?v=17';
             document.body.appendChild(script);
         });
     </script>
