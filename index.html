@@ -268,11 +268,17 @@
         });
 
         // Проверка авторизации
-        checkAuth(true).then((user) => {
-            if (user) {
-                document.getElementById('userInfo').textContent = `Вы вошли как: ${user.email}`;
-            }
-        });
+        checkAuth().then((user) => {
+    if (user) {
+        document.getElementById('userInfo').textContent = `Вы вошли как: ${user.email} (${user.role === 'manager' ? 'Менеджер' : 'Дилер'})`;
+        
+        // Скрываем кнопку менеджера, если пользователь - дилер
+        const managerBtn = document.querySelector('.role-btn.manager');
+        if (user.role !== 'manager' && managerBtn) {
+            managerBtn.style.display = 'none';
+        }
+    }
+});
     </script>
 </body>
 </html>
