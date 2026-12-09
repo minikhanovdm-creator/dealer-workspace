@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Панель менеджера - Рабочее место дилера</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
-    <link rel="stylesheet" href="css/manager.css?v=24">
+    <link rel="stylesheet" href="css/manager.css?v=28">
 </head>
 <body>
     <div class="manager-container">
@@ -133,10 +133,26 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=24"></script>
-    <script src="js/auth.js?v=24"></script>
+    <script src="js/firebase-config.js?v=28"></script>
+    <script src="js/auth.js?v=28"></script>
     <script src="js/theme.js?v=1"></script>
+    
     <script>
+        // Диагностическая проверка перед запуском
+        console.log('🔍 Проверка инициализации Firebase...');
+        if (typeof firebase === 'undefined') {
+            console.error('❌ Firebase SDK не загружен!');
+        } else if (typeof database === 'undefined') {
+            console.error('❌ Объект database не создан! Проверьте firebase-config.js');
+        } else {
+            console.log('✅ Firebase и Database инициализированы корректно');
+            
+            // Тестовое подключение
+            database.ref('.info/connected').on('value', (snap) => {
+                console.log('📡 Статус соединения:', snap.val() ? 'ПОДКЛЮЧЕНО' : 'ОТКЛЮЧЕНО');
+            });
+        }
+
         // Проверка авторизации и роли МЕНЕДЖЕР
         checkAuth('manager').then((user) => {
             if (user) {
@@ -144,12 +160,13 @@
                 
                 // Динамически загружаем основной скрипт только после проверки прав
                 const script = document.createElement('script');
-                script.src = 'js/manager.js?v=24';
+                script.src = 'js/manager.js?v=28';
                 document.body.appendChild(script);
             }
-        }).catch(() => {
-            // Редирект на главную уже произошел внутри checkAuth
-            console.warn('⛔ Доступ к панели менеджера запрещен');
+        }).catch((err) => {
+            console.error('⛔ Ошибка проверки доступа:', err);
+            // Редирект уже произошел внутри checkAuth, но на всякий случай:
+            setTimeout(() => window.location.replace('index.html'), 1000);
         });
     </script>
 </body>
