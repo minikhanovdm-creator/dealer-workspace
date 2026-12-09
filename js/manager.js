@@ -1,8 +1,9 @@
 console.log('🚀 manager.js начал загружаться');
 
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('✅ DOMContentLoaded сработал');
+    console.log('✅ DOMContentLoaded сработал в manager.js');
 
+    // Безопасное получение элементов DOM
     const tablesGrid = document.getElementById('tablesGrid');
     const statusDot = document.querySelector('.status-dot');
     const statusText = document.querySelector('.status-text');
@@ -15,6 +16,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const eventsList = document.getElementById('eventsList');
     const eventsCount = document.getElementById('eventsCount');
 
+    if (!tablesGrid || !historyBody) {
+        console.error('❌ Критические элементы DOM не найдены! Проверьте manager.html');
+        return;
+    }
+
     const ALL_TABLE_KEYS = [];
     for (let i = 1; i <= 12; i++) ALL_TABLE_KEYS.push(`table_${i}`);
     ALL_TABLE_KEYS.push('table_final');
@@ -23,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let previousTables = {};
     let filtersInitialized = false;
 
-    // Активные события: tableKey → { seatIndex → { eventId, type } }
+    // Активные события: tableKey → { seatIndex → eventData }
     const activeEventsMap = new Map();
 
     // Словарь событий
@@ -104,7 +110,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 playTone(1047, 0.4, 'square', 0.45);
                 break;
             case 'royal_flush':
-                // Критический сигнал — длинный и тревожный
                 playTone(523, 0.2, 'sawtooth', 0);
                 playTone(659, 0.2, 'sawtooth', 0.2);
                 playTone(784, 0.2, 'sawtooth', 0.4);
@@ -160,7 +165,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const players = tableData.players || Array(9).fill('');
         const playersCount = players.filter(p => p && p.trim()).length;
 
-        // Активные события для этого стола
         const tableEvents = activeEventsMap.get(tableKey) || {};
 
         card.innerHTML = `
@@ -251,7 +255,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function attachSeatButtonListeners() {
         document.querySelectorAll('.seat-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                // Если на кнопке активное событие — ничего не делаем (менеджер обрабатывает через список событий)
                 if (btn.className.includes('event-')) return;
             });
         });
@@ -335,6 +338,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const filterDateTo = document.getElementById('filterDateTo');
         const resetFiltersBtn = document.getElementById('resetFilters');
 
+        if (!filterDealer || !filterTable) return;
+
         filterDealer.addEventListener('change', (e) => { currentFilters.dealer = e.target.value; renderHistory(currentShifts); });
         filterTable.addEventListener('change', (e) => { currentFilters.table = e.target.value; renderHistory(currentShifts); });
         filterDateFrom.addEventListener('change', (e) => { currentFilters.dateFrom = e.target.value; renderHistory(currentShifts); });
@@ -350,6 +355,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateDealerFilter(shifts) {
         const filterDealer = document.getElementById('filterDealer');
+        if (!filterDealer) return;
+        
         const currentDealers = new Set();
         if (shifts) Object.values(shifts).forEach(s => { if (s.dealer) currentDealers.add(s.dealer); });
         const currentValue = filterDealer.value;
@@ -388,8 +395,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const allRows = shifts ? Object.entries(shifts).map(([id, s]) => ({ id, ...s })) : [];
         const filteredRows = applyFilters(shifts);
 
-        document.getElementById('totalCount').textContent = allRows.length;
-        document.getElementById('filteredCount').textContent = filteredRows.length;
+        const totalCountEl = document.getElementById('totalCount');
+        const filteredCountEl = document.getElementById('filteredCount');
+        
+        if (totalCountEl) totalCountEl.textContent = allRows.length;
+        if (filteredCountEl) filteredCountEl.textContent = filteredRows.length;
 
         if (filteredRows.length === 0) {
             historyBody.innerHTML = '<tr><td colspan="7" class="placeholder">Нет записей по выбранным фильтрам</td></tr>';
@@ -426,20 +436,22 @@ document.addEventListener('DOMContentLoaded', () => {
             .catch((error) => { console.error('❌ Ошибка удаления:', error); alert('Ошибка при удалении'); });
     }
 
-    exportCsvBtn.addEventListener('click', () => {
-        const filteredRows = applyFilters(currentShifts);
-        if (filteredRows.length === 0) { alert('Нет данных для экспорта'); return; }
-        const rows = [['Дилер','Стол','Начало','Конец','Длит. мин','Раздач']];
-        filteredRows.forEach(s => {
-            rows.push([s.dealer || '', s.tableTitle || '', fmt(s.startTime), fmt(s.endTime), s.durationMinutes ?? '', s.dealsCount ?? 0]);
+    if (exportCsvBtn) {
+        exportCsvBtn.addEventListener('click', () => {
+            const filteredRows = applyFilters(currentShifts);
+            if (filteredRows.length === 0) { alert('Нет данных для экспорта'); return; }
+            const rows = [['Дилер','Стол','Начало','Конец','Длит. мин','Раздач']];
+            filteredRows.forEach(s => {
+                rows.push([s.dealer || '', s.tableTitle || '', fmt(s.startTime), fmt(s.endTime), s.durationMinutes ?? '', s.dealsCount ?? 0]);
+            });
+            const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
+            const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `shifts_${new Date().toISOString().slice(0,10)}${currentFilters.dealer ? '_' + currentFilters.dealer : ''}.csv`;
+            link.click();
         });
-        const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\n');
-        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = `shifts_${new Date().toISOString().slice(0,10)}${currentFilters.dealer ? '_' + currentFilters.dealer : ''}.csv`;
-        link.click();
-    });
+    }
 
     // ============================================
     // 👥 МОДАЛКА ИГРОКОВ
@@ -502,7 +514,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // 🔔 АКТИВНЫЕ СОБЫТИЯ
     // ============================================
     function renderActiveEvents() {
-        // Собираем все необработанные события
         const allEvents = [];
         activeEventsMap.forEach((seatMap, tableKey) => {
             Object.entries(seatMap).forEach(([seatIndex, eventData]) => {
@@ -520,7 +531,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        // Сортировка: по приоритету (высокий сначала), потом по времени (новые сначала)
         allEvents.sort((a, b) => {
             const pa = EVENT_CONFIG[a.type]?.priority || 0;
             const pb = EVENT_CONFIG[b.type]?.priority || 0;
@@ -528,7 +538,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return new Date(b.timestamp) - new Date(a.timestamp);
         });
 
-        eventsCount.textContent = allEvents.length;
+        if (eventsCount) eventsCount.textContent = allEvents.length;
 
         if (allEvents.length === 0) {
             eventsList.innerHTML = '<p class="placeholder">Нет активных событий</p>';
@@ -570,7 +580,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // ============================================
     // 🔥 FIREBASE LISTENERS
     // ============================================
+    console.log('🔥 Установка слушателей Firebase...');
+
     database.ref('tables').on('value', (snapshot) => {
+        console.log('📊 Получены данные tables');
         const tables = snapshot.val() || {};
         ensureTablesExist(tables);
         if (Object.keys(previousTables).length > 0) {
@@ -582,6 +595,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     database.ref('shifts').on('value', (snapshot) => {
+        console.log('📜 Получены данные shifts');
         currentShifts = snapshot.val();
         if (!filtersInitialized) { initFilters(); filtersInitialized = true; }
         renderHistory(currentShifts);
@@ -608,18 +622,15 @@ document.addEventListener('DOMContentLoaded', () => {
             seatNumber: ev.seatNumber
         };
 
-        // Звук
         playSoundForEvent(ev.type);
-
         renderActiveEvents();
-        renderTables(previousTables); // перерисовать карточки столов с подсветкой
+        renderTables(previousTables);
     });
 
     database.ref('events').on('child_changed', (snapshot) => {
         const ev = snapshot.val();
         if (!ev || !ev.handled) return;
 
-        // Удаляем из активных
         const tableKey = ev.tableId === 'final' ? 'table_final' : `table_${ev.tableId}`;
         const seatMap = activeEventsMap.get(tableKey);
         if (seatMap && seatMap[ev.seatIndex]) {
@@ -637,16 +648,21 @@ document.addEventListener('DOMContentLoaded', () => {
         if (snapshot.val() === true) {
             statusDot.classList.remove('disconnected');
             statusText.textContent = 'Подключено';
+            console.log('🟢 Статус подключения: ПОДКЛЮЧЕНО');
         } else {
             statusDot.classList.add('disconnected');
             statusText.textContent = 'Нет соединения';
+            console.log('🔴 Статус подключения: ОТКЛЮЧЕНО');
         }
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-        firebase.auth().signOut().then(() => { window.location.href = 'login.html'; })
-            .catch((error) => console.error('Ошибка выхода:', error));
-    });
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => {
+            firebase.auth().signOut().then(() => { window.location.href = 'login.html'; })
+                .catch((error) => console.error('Ошибка выхода:', error));
+        });
+    }
 
     console.log('✅ manager.js полностью инициализирован');
 });
