@@ -215,18 +215,26 @@
             <button id="startBtn" class="btn-primary" disabled>Начать смену</button>
         </div>
     </div>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+       <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=23"></script>
-    <script src="js/auth.js?v=23"></script>
+    <script src="js/firebase-config.js?v=25"></script>
+    <script src="js/auth.js?v=25"></script>
     <script src="js/theme.js?v=1"></script>
     <script>
-        checkAuth(true).then(() => {
-            const script = document.createElement('script');
-            script.src = 'js/login.js?v=17';
-            document.body.appendChild(script);
+        // Проверяем авторизацию перед показом формы выбора стола
+        checkAuth().then((user) => {
+            if (user) {
+                console.log('✅ Страница входа доступна для:', user.email);
+                
+                // Загружаем скрипт логики входа
+                const script = document.createElement('script');
+                script.src = 'js/login.js?v=25';
+                document.body.appendChild(script);
+            }
         });
     </script>
+</body>
+</html>
 </body>
 </html>
