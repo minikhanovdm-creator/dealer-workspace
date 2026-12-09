@@ -2,14 +2,10 @@
 async function checkAuth(requiredRole = null) {
     return new Promise((resolve, reject) => {
         const unsubscribe = firebase.auth().onAuthStateChanged(async (user) => {
-            unsubscribe(); // Отписываемся, чтобы не вызывать многократно
+            unsubscribe(); // Отписываемся сразу после получения статуса
             
             if (!user) {
-                if (requiredRole) {
-                    window.location.replace('login.html');
-                } else {
-                    resolve(null);
-                }
+                window.location.replace('login.html');
                 return;
             }
 
@@ -30,15 +26,23 @@ async function checkAuth(requiredRole = null) {
                     console.log('🆕 Создан новый пользователь с ролью dealer:', user.email);
                 }
 
-                // Проверка роли
-                if (requiredRole && userData.role !== requiredRole) {
-                    console.warn(`⛔ Доступ запрещен. Требуется роль: ${requiredRole}, получена: ${userData.role}`);
-                    alert('У вас нет прав доступа к этой странице.');
-                    window.location.replace('index.html');
-                    return;
+                // ЛОГИКА ПРОВЕРКИ РОЛИ
+                if (requiredRole === 'manager') {
+                    // Для менеджера строгая проверка
+                    if (userData.role !== 'manager') {
+                        console.warn(`⛔ Доступ запрещен. Требуется: manager, есть: ${userData.role}`);
+                        alert('У вас нет прав доступа к панели менеджера.');
+                        window.location.replace('index.html');
+                        return;
+                    }
+                } else if (requiredRole === 'dealer') {
+                    // Для дилера проверяем, что это НЕ менеджер (или просто authorized)
+                    // Можно разрешить и менеджерам заходить как дилеры, если нужно.
+                    // Сейчас сделаем так: доступ есть у всех, кто авторизован.
+                    // Если нужно строго только dealer: if (userData.role !== 'dealer') ...
                 }
 
-                // Сохраняем данные пользователя в глобальную переменную для удобства
+                // Сохраняем данные пользователя глобально
                 window.currentUser = { uid: user.uid, ...userData };
                 resolve(window.currentUser);
 
