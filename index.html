@@ -268,11 +268,12 @@
         });
 
         // Проверка авторизации
-        checkAuth().then((user) => {
+       checkAuth().then((user) => {
     if (user) {
-        document.getElementById('userInfo').textContent = `Вы вошли как: ${user.email} (${user.role === 'manager' ? 'Менеджер' : 'Дилер'})`;
+        document.getElementById('userInfo').textContent = 
+            `Вы вошли как: ${user.email} (${user.role === 'manager' ? 'Менеджер' : 'Дилер'})`;
         
-        // Скрываем кнопку менеджера, если пользователь - дилер
+        // Скрываем кнопку менеджера, если роль != manager
         const managerBtn = document.querySelector('.role-btn.manager');
         if (user.role !== 'manager' && managerBtn) {
             managerBtn.style.display = 'none';
