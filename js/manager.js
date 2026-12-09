@@ -1,14 +1,14 @@
 console.log('🚀 manager.js начал загружаться');
 
-document.addEventListener('DOMContentLoaded', () => {
-    console.log('✅ DOMContentLoaded сработал в manager.js');
+// Универсальная функция запуска, работающая в любом состоянии DOM
+function startManager() {
+    console.log('✅ startManager вызван');
 
     // Безопасное получение элементов DOM
     const tablesGrid = document.getElementById('tablesGrid');
     const statusDot = document.querySelector('.status-dot');
     const statusText = document.querySelector('.status-text');
     const historyBody = document.getElementById('historyBody');
-
     const activeShiftsEl = document.getElementById('activeShifts');
     const todayDealsEl = document.getElementById('todayDeals');
     const todayShiftsEl = document.getElementById('todayShifts');
@@ -20,6 +20,8 @@ document.addEventListener('DOMContentLoaded', () => {
         console.error('❌ Критические элементы DOM не найдены! Проверьте manager.html');
         return;
     }
+
+    console.log('✅ Все критические элементы DOM найдены');
 
     const ALL_TABLE_KEYS = [];
     for (let i = 1; i <= 12; i++) ALL_TABLE_KEYS.push(`table_${i}`);
@@ -665,4 +667,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     console.log('✅ manager.js полностью инициализирован');
-});
+}
+
+// Проверяем текущее состояние документа
+if (document.readyState === 'loading') {
+    console.log('⏳ DOM ещё загружается, ждём события...');
+    document.addEventListener('DOMContentLoaded', startManager);
+} else {
+    console.log('✅ DOM уже готов (interactive или complete), запускаем немедленно');
+    startManager();
+}
