@@ -18,12 +18,33 @@
     --shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
+/* ============================================
+   ТЁМНАЯ ТЕМА — РАБОЧЕЕ МЕСТО ДИЛЕРА
+   ============================================ */
+body.dark-theme {
+    --primary-color: #ecf0f1;
+    --success-color: #2ecc71;
+    --danger-color: #e74c3c;
+    --warning-color: #f1c40f;
+    --info-color: #5dade2;
+    --light-bg: #2c3e50;
+    --dark-bg: #1a1a2e;
+    --text-light: #ffffff;
+    --text-dark: #ecf0f1;
+    --shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
 body {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: #f5f5f5;
     min-height: 100vh;
     color: var(--text-dark);
     overflow: hidden;
+    transition: background 0.3s, color 0.3s;
+}
+
+body.dark-theme {
+    background: #1a1a2e;
 }
 
 .workspace-container {
@@ -44,17 +65,27 @@ body {
     align-items: center;
     flex-shrink: 0;
     z-index: 10;
+    transition: background 0.3s, box-shadow 0.3s;
+}
+
+body.dark-theme .workspace-header {
+    background: #1e2a3a;
 }
 
 .header-info h2 {
     color: var(--primary-color);
     margin-bottom: 2px;
     font-size: 20px;
+    transition: color 0.3s;
 }
 
 .header-info p {
     color: #7f8c8d;
     font-size: 14px;
+}
+
+body.dark-theme .header-info p {
+    color: #95a5a6;
 }
 
 .header-stats {
@@ -67,6 +98,7 @@ body {
     padding: 8px 14px;
     background: var(--light-bg);
     border-radius: var(--border-radius);
+    transition: background 0.3s;
 }
 
 .stat-label {
@@ -75,10 +107,15 @@ body {
     margin-bottom: 2px;
 }
 
+body.dark-theme .stat-label {
+    color: #95a5a6;
+}
+
 .stat-value {
     font-size: 26px;
     font-weight: 700;
     color: var(--primary-color);
+    transition: color 0.3s;
 }
 
 .workspace-main {
@@ -90,6 +127,11 @@ body {
     overflow: hidden;
     background: #f5f5f5;
     min-height: 0;
+    transition: background 0.3s;
+}
+
+body.dark-theme .workspace-main {
+    background: #16213e;
 }
 
 .btn-deal {
@@ -170,10 +212,20 @@ body {
     background: #fafafa;
 }
 
+body.dark-theme .seat-btn.empty {
+    border-color: #4a5568;
+    color: #718096;
+    background: #1e2a3a;
+}
+
 .seat-btn.occupied {
     border-color: var(--success-color);
     color: var(--success-color);
     background: #eafaf1;
+}
+
+body.dark-theme .seat-btn.occupied {
+    background: #1a3d2a;
 }
 
 .seat-btn.occupied .seat-player-name {
@@ -205,6 +257,11 @@ body {
     justify-content: center;
     flex-shrink: 0;
     z-index: 10;
+    transition: background 0.3s, box-shadow 0.3s;
+}
+
+body.dark-theme .workspace-footer {
+    background: #1e2a3a;
 }
 
 .btn-end-shift {
@@ -252,6 +309,11 @@ body {
     width: 100%;
     max-height: 90vh;
     overflow-y: auto;
+    transition: background 0.3s;
+}
+
+body.dark-theme .event-modal-content {
+    background: #1e2a3a;
 }
 
 .event-modal-header {
@@ -260,12 +322,18 @@ body {
     align-items: center;
     padding: 20px;
     border-bottom: 1px solid #eee;
+    transition: border-color 0.3s;
+}
+
+body.dark-theme .event-modal-header {
+    border-bottom-color: #2c3e50;
 }
 
 .event-modal-header h3 {
     color: var(--primary-color);
     font-size: 20px;
     margin: 0;
+    transition: color 0.3s;
 }
 
 .event-modal-close {
@@ -287,6 +355,10 @@ body {
 .event-modal-close:hover {
     background: #f5f5f5;
     color: var(--danger-color);
+}
+
+body.dark-theme .event-modal-close:hover {
+    background: #2c3e50;
 }
 
 .event-modal-body {
@@ -332,45 +404,14 @@ body {
     letter-spacing: 0.5px;
 }
 
-/* Цвета кнопок событий */
-.event-sit_open {
-    background: var(--danger-color);
-    border-color: #c0392b;
-}
+.event-sit_open { background: var(--danger-color); border-color: #c0392b; }
+.event-hand_of_day { background: var(--warning-color); border-color: #d68910; color: #2c3e50; }
+.event-combo_72 { background: #e67e22; border-color: #ca6f1e; }
+.event-combo_102 { background: #e67e22; border-color: #ca6f1e; }
+.event-quads { background: var(--info-color); border-color: #2471a3; }
+.event-straight_flush { background: #9b59b6; border-color: #7d3c98; }
+.event-royal_flush { background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%); border-color: #d4ac0d; color: #2c3e50; }
 
-.event-hand_of_day {
-    background: var(--warning-color);
-    border-color: #d68910;
-    color: #2c3e50;
-}
-
-.event-combo_72 {
-    background: #e67e22;
-    border-color: #ca6f1e;
-}
-
-.event-combo_102 {
-    background: #e67e22;
-    border-color: #ca6f1e;
-}
-
-.event-quads {
-    background: var(--info-color);
-    border-color: #2471a3;
-}
-
-.event-straight_flush {
-    background: #9b59b6;
-    border-color: #7d3c98;
-}
-
-.event-royal_flush {
-    background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);
-    border-color: #d4ac0d;
-    color: #2c3e50;
-}
-
-/* Адаптивность */
 @media (max-width: 480px) {
     .workspace-header { padding: 8px 12px; }
     .header-info h2 { font-size: 17px; }
