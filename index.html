@@ -243,20 +243,21 @@
         </div>
     </div>
 
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=22"></script>
-    <script src="js/auth.js?v=22"></script>
+    <script src="js/firebase-config.js?v=23"></script>
+    <script src="js/auth.js?v=23"></script>
+    <script src="js/theme.js?v=1"></script>
     <script>
-        // Применяем тему при загрузке
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme === 'dark') {
-            document.body.classList.add('dark-theme');
-            document.getElementById('themeToggle').checked = true;
+        // Переключатель темы — только на главной странице
+        const themeToggle = document.getElementById('themeToggle');
+        
+        // Устанавливаем начальное состояние переключателя
+        if (localStorage.getItem('theme') === 'dark') {
+            themeToggle.checked = true;
         }
 
-        // Обработчик переключения темы
-        document.getElementById('themeToggle').addEventListener('change', (e) => {
+        themeToggle.addEventListener('change', (e) => {
             if (e.target.checked) {
                 document.body.classList.add('dark-theme');
                 localStorage.setItem('theme', 'dark');
@@ -273,5 +274,7 @@
             }
         });
     </script>
+</body>
+</html>
 </body>
 </html>
