@@ -153,6 +153,33 @@ body.dark-theme .workspace-main {
 .btn-deal:hover { background: #229954; }
 .btn-deal:active { background: #1e8449; }
 
+.btn-deal.cooldown {
+    background: #7f8c8d !important;
+    cursor: not-allowed !important;
+    pointer-events: none;
+    box-shadow: none !important;
+    opacity: 0.7;
+}
+
+.btn-deal .btn-deal-text {
+    display: inline;
+}
+
+.btn-deal .btn-deal-timer {
+    display: none;
+    font-size: 0.85em;
+    margin-left: 10px;
+    opacity: 0.9;
+}
+
+.btn-deal.cooldown .btn-deal-text {
+    display: none;
+}
+
+.btn-deal.cooldown .btn-deal-timer {
+    display: inline;
+}
+
 .seats-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -254,7 +281,8 @@ body.dark-theme .seat-btn.occupied {
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
     box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
     display: flex;
-    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
     flex-shrink: 0;
     z-index: 10;
     transition: background 0.3s, box-shadow 0.3s;
@@ -262,6 +290,31 @@ body.dark-theme .seat-btn.occupied {
 
 body.dark-theme .workspace-footer {
     background: #1e2a3a;
+}
+
+.btn-timer {
+    width: 100%;
+    padding: 16px;
+    font-size: 20px;
+    font-weight: 700;
+    background: var(--warning-color);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(243, 156, 18, 0.3);
+    letter-spacing: 1px;
+    flex-shrink: 0;
+}
+
+.btn-timer:hover {
+    background: #e67e22;
+    transform: translateY(-2px);
+}
+
+.btn-timer:active {
+    transform: translateY(0);
 }
 
 .btn-end-shift {
@@ -412,62 +465,6 @@ body.dark-theme .event-modal-close:hover {
 .event-straight_flush { background: #9b59b6; border-color: #7d3c98; }
 .event-royal_flush { background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%); border-color: #d4ac0d; color: #2c3e50; }
 
-/* Неактивное состояние кнопки раздачи */
-.btn-deal.cooldown {
-    background: #7f8c8d !important;
-    cursor: not-allowed !important;
-    pointer-events: none;
-    box-shadow: none !important;
-    opacity: 0.7;
-}
-
-.btn-deal .btn-deal-text {
-    display: inline;
-}
-
-.btn-deal .btn-deal-timer {
-    display: none;
-    font-size: 0.85em;
-    margin-left: 10px;
-    opacity: 0.9;
-}
-
-.btn-deal.cooldown .btn-deal-text {
-    display: none;
-}
-
-.btn-deal.cooldown .btn-deal-timer {
-    display: inline;
-}
-/* ============================================
-   КНОПКА ТАЙМЕРА
-   ============================================ */
-.btn-timer {
-    width: 100%;
-    padding: 16px;
-    font-size: 20px;
-    font-weight: 700;
-    background: var(--warning-color);
-    color: white;
-    border: none;
-    border-radius: var(--border-radius);
-    cursor: pointer;
-    transition: all 0.2s;
-    box-shadow: 0 4px 12px rgba(243, 156, 18, 0.3);
-    letter-spacing: 1px;
-    flex-shrink: 0;
-    margin-bottom: 8px;
-}
-
-.btn-timer:hover {
-    background: #e67e22;
-    transform: translateY(-2px);
-}
-
-.btn-timer:active {
-    transform: translateY(0);
-}
-
 /* ============================================
    МОДАЛКА ТАЙМЕРА
    ============================================ */
@@ -557,26 +554,7 @@ body.dark-theme .event-modal-close:hover {
     transform: scale(1.05);
 }
 
-/* Адаптивность таймера */
-@media (max-width: 480px) {
-    .btn-timer {
-        padding: 14px;
-        font-size: 18px;
-    }
-
-    .timer-display {
-        font-size: 140px;
-    }
-
-    .timer-label {
-        font-size: 22px;
-    }
-
-    .timer-close-btn {
-        padding: 14px 30px;
-        font-size: 18px;
-    }
-}
+/* Адаптивность */
 @media (max-width: 480px) {
     .workspace-header { padding: 8px 12px; }
     .header-info h2 { font-size: 17px; }
@@ -591,6 +569,7 @@ body.dark-theme .event-modal-close:hover {
     .seat-number { font-size: 16px; }
     .seat-player-name { font-size: 13px; }
     .workspace-footer { padding: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .btn-timer { padding: 14px; font-size: 18px; }
     .btn-end-shift { padding: 14px; font-size: 17px; }
 
     .event-modal-body {
@@ -608,6 +587,10 @@ body.dark-theme .event-modal-close:hover {
 
     .event-icon { font-size: 24px; }
     .event-label { font-size: 16px; }
+
+    .timer-display { font-size: 140px; }
+    .timer-label { font-size: 22px; }
+    .timer-close-btn { padding: 14px 30px; font-size: 18px; }
 }
 
 @media (max-width: 768px) {
