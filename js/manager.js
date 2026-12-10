@@ -29,9 +29,15 @@ function startManager() {
     let notificationsEnabled = false;
     const notifyToggleBtn = document.getElementById('notifyToggle');
 
-    // Загрузка сохранённого состояния
-    if (localStorage.getItem('notificationsEnabled') === 'true') {
+        // Загрузка сохранённого состояния ИЛИ авто-включение если разрешение уже есть
+    const savedNotifications = localStorage.getItem('notificationsEnabled');
+    if (savedNotifications === 'true') {
         notificationsEnabled = true;
+    } else if (savedNotifications === null && 'Notification' in window && Notification.permission === 'granted') {
+        // Если разрешение уже есть и пользователь не отключал явно — включаем автоматически
+        notificationsEnabled = true;
+        localStorage.setItem('notificationsEnabled', 'true');
+        console.log('🔔 Уведомления включены автоматически (разрешение уже есть)');
     }
 
     // Запрос разрешения и обновление кнопки
