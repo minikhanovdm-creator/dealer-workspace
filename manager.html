@@ -143,7 +143,7 @@
     <script>
         // Регистрация Service Worker для push-уведомлений
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('/sw.js?v=1')
+            navigator.serviceWorker.register('./sw.js?v=1')
                 .then((reg) => console.log('✅ Service Worker зарегистрирован:', reg.scope))
                 .catch((err) => console.warn('⚠️ SW не зарегистрирован:', err));
         }
