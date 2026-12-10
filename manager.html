@@ -130,14 +130,21 @@
         </section>
     </div>
 
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=28"></script>
-    <script src="js/auth.js?v=28"></script>
+    <script src="js/firebase-config.js?v=29"></script>
+    <script src="js/auth.js?v=29"></script>
     <script src="js/theme.js?v=1"></script>
     
     <script>
+        // Регистрация Service Worker для push-уведомлений
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js?v=1')
+                .then((reg) => console.log('✅ Service Worker зарегистрирован:', reg.scope))
+                .catch((err) => console.warn('⚠️ SW не зарегистрирован:', err));
+        }
+
         // Диагностическая проверка перед запуском
         console.log('🔍 Проверка инициализации Firebase...');
         if (typeof firebase === 'undefined') {
@@ -147,7 +154,6 @@
         } else {
             console.log('✅ Firebase и Database инициализированы корректно');
             
-            // Тестовое подключение
             database.ref('.info/connected').on('value', (snap) => {
                 console.log('📡 Статус соединения:', snap.val() ? 'ПОДКЛЮЧЕНО' : 'ОТКЛЮЧЕНО');
             });
@@ -158,16 +164,15 @@
             if (user) {
                 console.log('✅ Менеджер авторизован:', user.email);
                 
-                // Динамически загружаем основной скрипт только после проверки прав
                 const script = document.createElement('script');
-                script.src = 'js/manager.js?v=28';
+                script.src = 'js/manager.js?v=29';
                 document.body.appendChild(script);
             }
         }).catch((err) => {
             console.error('⛔ Ошибка проверки доступа:', err);
-            // Редирект уже произошел внутри checkAuth, но на всякий случай:
             setTimeout(() => window.location.replace('index.html'), 1000);
         });
     </script>
 </body>
 </html>
+
