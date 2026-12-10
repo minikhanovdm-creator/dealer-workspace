@@ -29,6 +29,17 @@ function initWorkspace() {
     const eventTypeBtns = document.querySelectorAll('.event-type-btn');
 
     let selectedSeatIndex = null;
+        // Таймер принятия решения
+    const timerBtn = document.getElementById('timerBtn');
+    const timerModal = document.getElementById('timerModal');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerLabel = document.getElementById('timerLabel');
+    const timerCloseBtn = document.getElementById('timerCloseBtn');
+    
+    let timerInterval = null;
+    let timerSeconds = 30;
+    let timerFinished = false;
+    let timerAudioContext = null;
 
     if (!dealerNameEl || !tableNumberEl || !dealsCountEl || !endShiftBtn || !dealerBtn) {
         console.error('❌ Не найдены необходимые элементы DOM!');
