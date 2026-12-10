@@ -412,6 +412,34 @@ body.dark-theme .event-modal-close:hover {
 .event-straight_flush { background: #9b59b6; border-color: #7d3c98; }
 .event-royal_flush { background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%); border-color: #d4ac0d; color: #2c3e50; }
 
+/* Неактивное состояние кнопки раздачи */
+.btn-deal.cooldown {
+    background: #7f8c8d !important;
+    cursor: not-allowed !important;
+    pointer-events: none;
+    box-shadow: none !important;
+    opacity: 0.7;
+}
+
+.btn-deal .btn-deal-text {
+    display: inline;
+}
+
+.btn-deal .btn-deal-timer {
+    display: none;
+    font-size: 0.85em;
+    margin-left: 10px;
+    opacity: 0.9;
+}
+
+.btn-deal.cooldown .btn-deal-text {
+    display: none;
+}
+
+.btn-deal.cooldown .btn-deal-timer {
+    display: inline;
+}
+
 @media (max-width: 480px) {
     .workspace-header { padding: 8px 12px; }
     .header-info h2 { font-size: 17px; }
