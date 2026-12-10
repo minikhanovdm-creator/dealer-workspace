@@ -439,7 +439,144 @@ body.dark-theme .event-modal-close:hover {
 .btn-deal.cooldown .btn-deal-timer {
     display: inline;
 }
+/* ============================================
+   КНОПКА ТАЙМЕРА
+   ============================================ */
+.btn-timer {
+    width: 100%;
+    padding: 16px;
+    font-size: 20px;
+    font-weight: 700;
+    background: var(--warning-color);
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(243, 156, 18, 0.3);
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    margin-bottom: 8px;
+}
 
+.btn-timer:hover {
+    background: #e67e22;
+    transform: translateY(-2px);
+}
+
+.btn-timer:active {
+    transform: translateY(0);
+}
+
+/* ============================================
+   МОДАЛКА ТАЙМЕРА
+   ============================================ */
+.timer-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 3000;
+    justify-content: center;
+    align-items: center;
+}
+
+.timer-modal.show {
+    display: flex;
+}
+
+.timer-modal-content {
+    text-align: center;
+    padding: 40px;
+}
+
+.timer-display {
+    font-size: 200px;
+    font-weight: 900;
+    color: white;
+    line-height: 1;
+    margin-bottom: 20px;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+    transition: color 0.3s;
+}
+
+.timer-display.warning {
+    color: #f39c12;
+    text-shadow: 0 0 40px rgba(243, 156, 18, 0.5);
+}
+
+.timer-display.danger {
+    color: #e74c3c;
+    text-shadow: 0 0 50px rgba(231, 76, 60, 0.7);
+}
+
+.timer-display.blink {
+    animation: timer-blink 0.5s infinite;
+}
+
+@keyframes timer-blink {
+    0%, 100% { 
+        opacity: 1; 
+        color: #e74c3c;
+        text-shadow: 0 0 60px rgba(231, 76, 60, 1);
+    }
+    50% { 
+        opacity: 0.3; 
+        color: #7f8c8d;
+        text-shadow: none;
+    }
+}
+
+.timer-label {
+    font-size: 28px;
+    color: #bdc3c7;
+    margin-bottom: 30px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.timer-close-btn {
+    padding: 16px 40px;
+    font-size: 20px;
+    font-weight: 700;
+    background: #95a5a6;
+    color: white;
+    border: none;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.timer-close-btn:hover {
+    background: #7f8c8d;
+    transform: scale(1.05);
+}
+
+/* Адаптивность таймера */
+@media (max-width: 480px) {
+    .btn-timer {
+        padding: 14px;
+        font-size: 18px;
+    }
+
+    .timer-display {
+        font-size: 140px;
+    }
+
+    .timer-label {
+        font-size: 22px;
+    }
+
+    .timer-close-btn {
+        padding: 14px 30px;
+        font-size: 18px;
+    }
+}
 @media (max-width: 480px) {
     .workspace-header { padding: 8px 12px; }
     .header-info h2 { font-size: 17px; }
