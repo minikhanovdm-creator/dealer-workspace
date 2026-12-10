@@ -185,16 +185,49 @@ function initWorkspace() {
         }
     }, 10000);
 
-    // Кнопка раздачи
+        // Кнопка раздачи с защитой от повторного нажатия
+    let dealCooldown = false;
+    let dealCooldownTimer = null;
+
     dealerBtn.addEventListener('click', (e) => {
         e.preventDefault();
-        if (shiftLost) return;
+        if (shiftLost || dealCooldown) return;
+        console.log('🎴 КЛИК по кнопке "Новая раздача"');
 
         if (!dataLoaded) {
             alert('Данные ещё не загружены. Подождите несколько секунд.');
             return;
         }
 
+        // Активируем режим охлаждения на 20 секунд
+        dealCooldown = true;
+        dealerBtn.classList.add('cooldown');
+        
+        let secondsLeft = 20;
+        const timerEl = dealerBtn.querySelector('.btn-deal-timer');
+        const textEl = dealerBtn.querySelector('.btn-deal-text');
+        
+        // Показываем таймер
+        if (timerEl) {
+            timerEl.textContent = `⏳ ${secondsLeft}с`;
+            timerEl.style.display = 'inline';
+        }
+        if (textEl) textEl.style.display = 'none';
+
+        dealCooldownTimer = setInterval(() => {
+            secondsLeft--;
+            if (timerEl) timerEl.textContent = `⏳ ${secondsLeft}с`;
+            
+            if (secondsLeft <= 0) {
+                clearInterval(dealCooldownTimer);
+                dealCooldown = false;
+                dealerBtn.classList.remove('cooldown');
+                if (timerEl) timerEl.style.display = 'none';
+                if (textEl) textEl.style.display = 'inline';
+            }
+        }, 1000);
+
+        // Записываем раздачу
         database.ref(`tables/${tableKey}/dealsCount`).transaction((currentCount) => {
             return (currentCount || 0) + 1;
         }).then(() => {
@@ -203,6 +236,7 @@ function initWorkspace() {
             console.error('❌ Ошибка при записи раздачи:', error);
         });
 
+        // Визуальный отклик
         dealerBtn.style.transform = 'scale(0.97)';
         setTimeout(() => { dealerBtn.style.transform = 'scale(1)'; }, 150);
     });
