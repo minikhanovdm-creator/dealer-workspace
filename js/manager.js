@@ -4,7 +4,6 @@ console.log('🚀 manager.js начал загружаться');
 function startManager() {
     console.log('✅ startManager вызван');
 
-    // Безопасное получение элементов DOM
     const tablesGrid = document.getElementById('tablesGrid');
     const statusDot = document.querySelector('.status-dot');
     const statusText = document.querySelector('.status-text');
@@ -23,136 +22,6 @@ function startManager() {
 
     console.log('✅ Все критические элементы DOM найдены');
 
-    // ============================================
-    // 🔔 PUSH-УВЕДОМЛЕНИЯ
-    // ============================================
-    let notificationsEnabled = false;
-    const notifyToggleBtn = document.getElementById('notifyToggle');
-
-        // Загрузка сохранённого состояния ИЛИ авто-включение если разрешение уже есть
-    const savedNotifications = localStorage.getItem('notificationsEnabled');
-    if (savedNotifications === 'true') {
-        notificationsEnabled = true;
-    } else if (savedNotifications === null && 'Notification' in window && Notification.permission === 'granted') {
-        // Если разрешение уже есть и пользователь не отключал явно — включаем автоматически
-        notificationsEnabled = true;
-        localStorage.setItem('notificationsEnabled', 'true');
-        console.log('🔔 Уведомления включены автоматически (разрешение уже есть)');
-    }
-
-    // Запрос разрешения и обновление кнопки
-    async function updateNotificationButton() {
-        if (!('Notification' in window)) {
-            if (notifyToggleBtn) {
-                notifyToggleBtn.textContent = '⚠️ Браузер не поддерживает';
-                notifyToggleBtn.disabled = true;
-            }
-            return;
-        }
-
-        const permission = Notification.permission;
-        console.log('🔔 Статус разрешений уведомлений:', permission);
-
-        if (notifyToggleBtn) {
-            if (permission === 'granted' && notificationsEnabled) {
-                notifyToggleBtn.textContent = '🔔 Уведомления включены';
-                notifyToggleBtn.classList.add('active');
-            } else if (permission === 'denied') {
-                notifyToggleBtn.textContent = '🚫 Уведомления заблокированы';
-                notifyToggleBtn.disabled = true;
-            } else {
-                notifyToggleBtn.textContent = '🔔 Уведомления выключены';
-                notifyToggleBtn.classList.remove('active');
-            }
-        }
-    }
-
-    // Запрос разрешения при первом клике
-    async function requestNotificationPermission() {
-        if (!('Notification' in window)) {
-            alert('Ваш браузер не поддерживает уведомления');
-            return false;
-        }
-
-        if (Notification.permission === 'granted') {
-            return true;
-        }
-
-        if (Notification.permission === 'denied') {
-            alert('Уведомления заблокированы. Разрешите их в настройках браузера.');
-            return false;
-        }
-
-        const permission = await Notification.requestPermission();
-        return permission === 'granted';
-    }
-
-    // Отправка уведомления
-    function sendNotification(title, body, eventType = 'info') {
-        if (!notificationsEnabled) return;
-        if (!('Notification' in window) || Notification.permission !== 'granted') return;
-
-        // Иконки для разных типов событий
-        const icons = {
-            sit_open: '🚪',
-            hand_of_day: '🌟',
-            combo_72: '7️⃣',
-            combo_102: '🔟',
-            quads: '💎',
-            straight_flush: '💠',
-            royal_flush: '👑',
-            info: 'ℹ️'
-        };
-
-        const icon = icons[eventType] || '🃏';
-
-        try {
-            const notification = new Notification(`${icon} ${title}`, {
-                body: body,
-                icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🃏</text></svg>',
-                badge: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🃏</text></svg>',
-                tag: `event-${Date.now()}`, // уникальный тег чтобы не группировались
-                requireInteraction: eventType === 'royal_flush' || eventType === 'straight_flush', // важные не исчезают сами
-                silent: false
-            });
-
-            // Автозакрытие через 10 секунд (кроме важных)
-            if (eventType !== 'royal_flush' && eventType !== 'straight_flush') {
-                setTimeout(() => notification.close(), 10000);
-            }
-
-            console.log('🔔 Уведомление отправлено:', title);
-        } catch (error) {
-            console.error('❌ Ошибка уведомления:', error);
-        }
-    }
-
-    // Обработчик кнопки уведомлений
-    if (notifyToggleBtn) {
-        notifyToggleBtn.addEventListener('click', async () => {
-            if (notificationsEnabled) {
-                // Выключаем
-                notificationsEnabled = false;
-                localStorage.setItem('notificationsEnabled', 'false');
-                updateNotificationButton();
-            } else {
-                // Включаем — запрашиваем разрешение
-                const granted = await requestNotificationPermission();
-                if (granted) {
-                    notificationsEnabled = true;
-                    localStorage.setItem('notificationsEnabled', 'true');
-                    
-                    // Тестовое уведомление
-                    sendNotification('Уведомления включены', 'Вы будете получать оповещения о событиях за столами', 'info');
-                }
-                updateNotificationButton();
-            }
-        });
-
-        // Инициализация кнопки
-        updateNotificationButton();
-    }
-    
     const ALL_TABLE_KEYS = [];
     for (let i = 1; i <= 12; i++) ALL_TABLE_KEYS.push(`table_${i}`);
     ALL_TABLE_KEYS.push('table_final');
@@ -164,6 +33,9 @@ function startManager() {
     // Активные события: tableKey → { seatIndex → eventData }
     const activeEventsMap = new Map();
 
+    // События уровня стола (stacks_counted): tableKey → eventData
+    const tableEventsMap = new Map();
+
     // Словарь событий
     const EVENT_CONFIG = {
         sit_open: { icon: '🚪', label: 'SIT OPEN', priority: 1 },
@@ -172,8 +44,17 @@ function startManager() {
         combo_102: { icon: '🔟2️⃣', label: '10 и 2', priority: 3 },
         quads: { icon: '💎', label: 'Каре', priority: 4 },
         straight_flush: { icon: '💠', label: 'Стрит флеш', priority: 5 },
-        royal_flush: { icon: '👑', label: 'Роял флеш', priority: 6 }
+        royal_flush: { icon: '👑', label: 'Роял флеш', priority: 6 },
+        stacks_counted: { icon: '📊', label: 'Стеки пересчитаны', priority: 1 }
     };
+
+    // Форматирование стека: 15000 → "15 000"
+    function formatStack(val) {
+        if (val === null || val === undefined || val === '') return '';
+        const n = parseInt(val, 10);
+        if (isNaN(n)) return '';
+        return n.toLocaleString('ru-RU');
+    }
 
     // ============================================
     // 🔊 ЗВУКОВЫЕ УВЕДОМЛЕНИЯ
@@ -248,6 +129,11 @@ function startManager() {
                 playTone(1047, 0.2, 'sawtooth', 0.6);
                 playTone(1319, 0.5, 'sawtooth', 0.8);
                 break;
+            case 'stacks_counted':
+                // Тихий нейтральный сигнал — просто информационный
+                playTone(659, 0.12, 'sine', 0);
+                playTone(784, 0.18, 'sine', 0.12);
+                break;
         }
     }
 
@@ -273,6 +159,129 @@ function startManager() {
     }
 
     // ============================================
+    // 🔔 PUSH-УВЕДОМЛЕНИЯ
+    // ============================================
+    let notificationsEnabled = false;
+    const notifyToggleBtn = document.getElementById('notifyToggle');
+
+    const savedNotifications = localStorage.getItem('notificationsEnabled');
+    if (savedNotifications === 'true') {
+        notificationsEnabled = true;
+    } else if (savedNotifications === null && 'Notification' in window && Notification.permission === 'granted') {
+        notificationsEnabled = true;
+        localStorage.setItem('notificationsEnabled', 'true');
+        console.log('🔔 Уведомления включены автоматически (разрешение уже есть)');
+    }
+
+    async function updateNotificationButton() {
+        if (!('Notification' in window)) {
+            if (notifyToggleBtn) {
+                notifyToggleBtn.textContent = '⚠️ Браузер не поддерживает';
+                notifyToggleBtn.disabled = true;
+            }
+            return;
+        }
+
+        const permission = Notification.permission;
+        console.log('🔔 Статус разрешений уведомлений:', permission);
+
+        if (notifyToggleBtn) {
+            if (permission === 'granted' && notificationsEnabled) {
+                notifyToggleBtn.textContent = '🔔 Уведомления включены';
+                notifyToggleBtn.classList.add('active');
+            } else if (permission === 'denied') {
+                notifyToggleBtn.textContent = '🚫 Уведомления заблокированы';
+                notifyToggleBtn.disabled = true;
+            } else {
+                notifyToggleBtn.textContent = '🔔 Уведомления выключены';
+                notifyToggleBtn.classList.remove('active');
+            }
+        }
+    }
+
+    async function requestNotificationPermission() {
+        if (!('Notification' in window)) {
+            alert('Ваш браузер не поддерживает уведомления');
+            return false;
+        }
+        if (Notification.permission === 'granted') return true;
+        if (Notification.permission === 'denied') {
+            alert('Уведомления заблокированы. Разрешите их в настройках браузера.');
+            return false;
+        }
+        const permission = await Notification.requestPermission();
+        return permission === 'granted';
+    }
+
+    function sendNotification(title, body, eventType = 'info') {
+        console.log('🔔 [DEBUG] sendNotification вызван:', { title, body, eventType, notificationsEnabled });
+
+        if (!notificationsEnabled) {
+            console.warn('⚠️ Уведомления отключены (notificationsEnabled = false)');
+            return;
+        }
+        if (!('Notification' in window)) {
+            console.warn('⚠️ Notification API не поддерживается');
+            return;
+        }
+        if (Notification.permission !== 'granted') {
+            console.warn('⚠️ Разрешение не получено:', Notification.permission);
+            return;
+        }
+
+        const icons = {
+            sit_open: '🚪',
+            hand_of_day: '🌟',
+            combo_72: '7️⃣',
+            combo_102: '🔟',
+            quads: '💎',
+            straight_flush: '💠',
+            royal_flush: '👑',
+            stacks_counted: '📊',
+            info: 'ℹ️'
+        };
+
+        const icon = icons[eventType] || '🃏';
+
+        try {
+            const notification = new Notification(`${icon} ${title}`, {
+                body: body,
+                icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🃏</text></svg>',
+                badge: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🃏</text></svg>',
+                tag: `event-${Date.now()}`,
+                requireInteraction: eventType === 'royal_flush' || eventType === 'straight_flush',
+                silent: false
+            });
+
+            if (eventType !== 'royal_flush' && eventType !== 'straight_flush') {
+                setTimeout(() => notification.close(), 10000);
+            }
+
+            console.log('🔔 Уведомление отправлено:', title);
+        } catch (error) {
+            console.error('❌ Ошибка уведомления:', error);
+        }
+    }
+
+    if (notifyToggleBtn) {
+        notifyToggleBtn.addEventListener('click', async () => {
+            if (notificationsEnabled) {
+                notificationsEnabled = false;
+                localStorage.setItem('notificationsEnabled', 'false');
+            } else {
+                const granted = await requestNotificationPermission();
+                if (granted) {
+                    notificationsEnabled = true;
+                    localStorage.setItem('notificationsEnabled', 'true');
+                    sendNotification('Уведомления включены', 'Вы будете получать оповещения о событиях за столами', 'info');
+                }
+            }
+            updateNotificationButton();
+        });
+        updateNotificationButton();
+    }
+
+    // ============================================
     // 📋 РАБОТА СО СТОЛАМИ
     // ============================================
     function defaultTable(key) {
@@ -283,7 +292,8 @@ function startManager() {
             shiftStarted: false,
             shiftStartTime: null,
             dealsCount: 0,
-            players: Array(9).fill('')
+            players: Array(9).fill(''),
+            stacks: Array(9).fill(null)
         };
     }
 
@@ -295,9 +305,14 @@ function startManager() {
         const tableKey = tableId === 'final' ? 'table_final' : `table_${tableId}`;
         const tableTitle = tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`;
         const players = tableData.players || Array(9).fill('');
+        const stacks = tableData.stacks || Array(9).fill(null);
         const playersCount = players.filter(p => p && p.trim()).length;
 
         const tableEvents = activeEventsMap.get(tableKey) || {};
+        const stacksEvent = tableEventsMap.get(tableKey);
+
+        // Общая сумма стеков
+        const totalStacks = stacks.reduce((sum, s) => sum + (parseInt(s, 10) || 0), 0);
 
         card.innerHTML = `
             <div class="table-header">
@@ -317,6 +332,18 @@ function startManager() {
                     <span class="info-label">Игроков:</span>
                     <span class="info-value">${playersCount} / 9</span>
                 </div>
+                ${totalStacks > 0 ? `
+                    <div class="info-row">
+                        <span class="info-label">Стеки:</span>
+                        <span class="info-value stack-total">🪙 ${totalStacks.toLocaleString('ru-RU')}</span>
+                    </div>
+                ` : ''}
+                ${stacksEvent ? `
+                    <div class="info-row">
+                        <span class="info-label">Пересчёт:</span>
+                        <span class="info-value">${new Date(stacksEvent.timestamp).toLocaleTimeString('ru-RU')}</span>
+                    </div>
+                ` : ''}
                 ${tableData.shiftStartTime ? `
                     <div class="info-row">
                         <span class="info-label">Начало смены:</span>
@@ -330,9 +357,11 @@ function startManager() {
             <div class="sit-open-grid">
                 ${[0,1,2,3,4,5,6,7,8].map(index => {
                     const playerName = players[index] ? players[index].trim() : '';
+                    const stack = stacks[index];
+                    const stackStr = formatStack(stack);
                     const activeEvent = tableEvents[index];
                     let btnClass = 'seat-btn';
-                    
+
                     if (activeEvent) {
                         btnClass += ` event-${activeEvent.type}`;
                     } else if (playerName) {
@@ -344,11 +373,12 @@ function startManager() {
                     const icon = activeEvent ? EVENT_CONFIG[activeEvent.type].icon : '';
 
                     return `
-                        <button class="${btnClass}" 
-                                data-table="${tableId}" 
+                        <button class="${btnClass}"
+                                data-table="${tableId}"
                                 data-seat="${index}">
                             <span class="seat-number">${icon ? icon + ' ' : ''}SIT ${index + 1}</span>
                             ${playerName ? `<span class="seat-player-name">${playerName}</span>` : ''}
+                            ${stackStr ? `<span class="seat-stack">🪙 ${stackStr}</span>` : ''}
                         </button>
                     `;
                 }).join('')}
@@ -488,7 +518,7 @@ function startManager() {
     function updateDealerFilter(shifts) {
         const filterDealer = document.getElementById('filterDealer');
         if (!filterDealer) return;
-        
+
         const currentDealers = new Set();
         if (shifts) Object.values(shifts).forEach(s => { if (s.dealer) currentDealers.add(s.dealer); });
         const currentValue = filterDealer.value;
@@ -529,7 +559,7 @@ function startManager() {
 
         const totalCountEl = document.getElementById('totalCount');
         const filteredCountEl = document.getElementById('filteredCount');
-        
+
         if (totalCountEl) totalCountEl.textContent = allRows.length;
         if (filteredCountEl) filteredCountEl.textContent = filteredRows.length;
 
@@ -647,6 +677,8 @@ function startManager() {
     // ============================================
     function renderActiveEvents() {
         const allEvents = [];
+
+        // События по местам
         activeEventsMap.forEach((seatMap, tableKey) => {
             Object.entries(seatMap).forEach(([seatIndex, eventData]) => {
                 allEvents.push({
@@ -658,8 +690,25 @@ function startManager() {
                     dealer: eventData.dealer,
                     playerName: eventData.playerName,
                     tableTitle: eventData.tableTitle,
-                    seatNumber: eventData.seatNumber
+                    seatNumber: eventData.seatNumber,
+                    stacksCount: null
                 });
+            });
+        });
+
+        // События уровня стола (stacks_counted)
+        tableEventsMap.forEach((eventData, tableKey) => {
+            allEvents.push({
+                eventId: eventData.eventId,
+                tableKey,
+                seatIndex: -1,
+                type: eventData.type,
+                timestamp: eventData.timestamp,
+                dealer: eventData.dealer,
+                playerName: '',
+                tableTitle: eventData.tableTitle,
+                seatNumber: 0,
+                stacksCount: eventData.stacksCount
             });
         });
 
@@ -679,14 +728,19 @@ function startManager() {
 
         eventsList.innerHTML = allEvents.map(ev => {
             const config = EVENT_CONFIG[ev.type] || { icon: '❓', label: ev.type };
+            let details = '';
+            if (ev.type === 'stacks_counted') {
+                details = `${ev.tableTitle} • ${ev.stacksCount} игроков • ${ev.dealer}`;
+            } else {
+                const playerInfo = ev.playerName ? ` • ${ev.playerName}` : '';
+                details = `${ev.tableTitle} • SIT ${ev.seatNumber}${playerInfo} • ${ev.dealer}`;
+            }
             return `
                 <div class="event-item type-${ev.type}">
                     <span class="event-item-icon">${config.icon}</span>
                     <div class="event-item-info">
                         <div class="event-item-type">${config.label}</div>
-                        <div class="event-item-details">
-                            ${ev.tableTitle} • SIT ${ev.seatNumber}${ev.playerName ? ' • ' + ev.playerName : ''} • ${ev.dealer}
-                        </div>
+                        <div class="event-item-details">${details}</div>
                     </div>
                     <div class="event-item-time">${fmtTime(ev.timestamp)}</div>
                     <button class="event-item-handle" data-event-id="${ev.eventId}">✓ Обработано</button>
@@ -740,31 +794,45 @@ function startManager() {
 
         const tableKey = ev.tableId === 'final' ? 'table_final' : `table_${ev.tableId}`;
 
-        if (!activeEventsMap.has(tableKey)) {
-            activeEventsMap.set(tableKey, {});
+        if (ev.type === 'stacks_counted') {
+            // Событие уровня стола — храним отдельно
+            tableEventsMap.set(tableKey, {
+                eventId: snapshot.key,
+                type: ev.type,
+                timestamp: ev.timestamp,
+                dealer: ev.dealer,
+                tableTitle: ev.tableTitle,
+                stacksCount: ev.stacksCount || 0
+            });
+        } else {
+            // Событие места
+            if (!activeEventsMap.has(tableKey)) {
+                activeEventsMap.set(tableKey, {});
+            }
+            const seatMap = activeEventsMap.get(tableKey);
+            seatMap[ev.seatIndex] = {
+                eventId: snapshot.key,
+                type: ev.type,
+                timestamp: ev.timestamp,
+                dealer: ev.dealer,
+                playerName: ev.playerName,
+                tableTitle: ev.tableTitle,
+                seatNumber: ev.seatNumber
+            };
         }
-        const seatMap = activeEventsMap.get(tableKey);
-        seatMap[ev.seatIndex] = {
-            eventId: snapshot.key,
-            type: ev.type,
-            timestamp: ev.timestamp,
-            dealer: ev.dealer,
-            playerName: ev.playerName,
-            tableTitle: ev.tableTitle,
-            seatNumber: ev.seatNumber
-        };
 
-                playSoundForEvent(ev.type);
-        
-        // Отправляем push-уведомление
+        playSoundForEvent(ev.type);
+
         const eventLabel = EVENT_CONFIG[ev.type]?.label || ev.type;
-        const playerInfo = ev.playerName ? ` • ${ev.playerName}` : '';
-        sendNotification(
-            `${eventLabel} — ${ev.tableTitle}`,
-            `SIT ${ev.seatNumber}${playerInfo} • Дилер: ${ev.dealer}`,
-            ev.type
-        );
-        
+        let notifBody;
+        if (ev.type === 'stacks_counted') {
+            notifBody = `${ev.stacksCount || 0} игроков • Дилер: ${ev.dealer}`;
+        } else {
+            const playerInfo = ev.playerName ? ` • ${ev.playerName}` : '';
+            notifBody = `SIT ${ev.seatNumber}${playerInfo} • Дилер: ${ev.dealer}`;
+        }
+        sendNotification(`${eventLabel} — ${ev.tableTitle}`, notifBody, ev.type);
+
         renderActiveEvents();
         renderTables(previousTables);
     });
@@ -774,11 +842,19 @@ function startManager() {
         if (!ev || !ev.handled) return;
 
         const tableKey = ev.tableId === 'final' ? 'table_final' : `table_${ev.tableId}`;
-        const seatMap = activeEventsMap.get(tableKey);
-        if (seatMap && seatMap[ev.seatIndex]) {
-            delete seatMap[ev.seatIndex];
-            if (Object.keys(seatMap).length === 0) {
-                activeEventsMap.delete(tableKey);
+
+        if (ev.type === 'stacks_counted') {
+            const stored = tableEventsMap.get(tableKey);
+            if (stored && stored.eventId === snapshot.key) {
+                tableEventsMap.delete(tableKey);
+            }
+        } else {
+            const seatMap = activeEventsMap.get(tableKey);
+            if (seatMap && seatMap[ev.seatIndex]) {
+                delete seatMap[ev.seatIndex];
+                if (Object.keys(seatMap).length === 0) {
+                    activeEventsMap.delete(tableKey);
+                }
             }
         }
 
