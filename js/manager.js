@@ -305,7 +305,25 @@ function startManager() {
         const tableKey = tableId === 'final' ? 'table_final' : `table_${tableId}`;
         const tableTitle = tableId === 'final' ? 'Финальный стол' : `Стол ${tableId}`;
         const players = tableData.players || Array(9).fill('');
-        const stacks = tableData.stacks || Array(9).fill(null);
+        // Безопасное преобразование stacks в массив из 9 элементов
+let stacks = tableData.stacks;
+if (!stacks || typeof stacks !== 'object') {
+    stacks = Array(9).fill(null);
+} else if (Array.isArray(stacks)) {
+    // Если массив — дополняем до 9 элементов null
+    while (stacks.length < 9) stacks.push(null);
+    stacks = stacks.slice(0, 9);
+} else {
+    // Если объект (Firebase сохранил как {0: 15000, 2: 8500}) — преобразуем в массив
+    const arr = Array(9).fill(null);
+    Object.keys(stacks).forEach(key => {
+        const idx = parseInt(key, 10);
+        if (idx >= 0 && idx < 9) {
+            arr[idx] = stacks[key];
+        }
+    });
+    stacks = arr;
+}
         const playersCount = players.filter(p => p && p.trim()).length;
 
         const tableEvents = activeEventsMap.get(tableKey) || {};
