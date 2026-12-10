@@ -71,11 +71,64 @@
             </div>
         </main>
 
-        <footer class="workspace-footer">
+                <footer class="workspace-footer">
+            <button id="timerBtn" class="btn-timer">
+                ⏱️ Таймер 30 сек
+            </button>
             <button id="endShiftBtn" class="btn-end-shift">
                 Завершить смену
             </button>
         </footer>
+    </div>
+
+    <!-- Модалка выбора события -->
+    <div class="event-modal" id="eventModal">
+        <div class="event-modal-content">
+            <div class="event-modal-header">
+                <h3 id="eventModalTitle">Событие для SIT 1</h3>
+                <button class="event-modal-close" id="eventModalClose">✕</button>
+            </div>
+            <div class="event-modal-body">
+                <button class="event-type-btn event-sit_open" data-type="sit_open">
+                    <span class="event-icon">🚪</span>
+                    <span class="event-label">SIT OPEN</span>
+                </button>
+                <button class="event-type-btn event-hand_of_day" data-type="hand_of_day">
+                    <span class="event-icon">🌟</span>
+                    <span class="event-label">Рука дня</span>
+                </button>
+                <button class="event-type-btn event-combo_72" data-type="combo_72">
+                    <span class="event-icon">7️⃣2️⃣</span>
+                    <span class="event-label">7 и 2</span>
+                </button>
+                <button class="event-type-btn event-combo_102" data-type="combo_102">
+                    <span class="event-icon">🔟2️⃣</span>
+                    <span class="event-label">10 и 2</span>
+                </button>
+                <button class="event-type-btn event-quads" data-type="quads">
+                    <span class="event-icon">💎</span>
+                    <span class="event-label">Каре</span>
+                </button>
+                <button class="event-type-btn event-straight_flush" data-type="straight_flush">
+                    <span class="event-icon">💠</span>
+                    <span class="event-label">Стрит флеш</span>
+                </button>
+                <button class="event-type-btn event-royal_flush" data-type="royal_flush">
+                    <span class="event-icon">👑</span>
+                    <span class="event-label">Роял флеш</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка таймера -->
+    <div class="timer-modal" id="timerModal">
+        <div class="timer-modal-content">
+            <div class="timer-display" id="timerDisplay">30</div>
+            <div class="timer-label" id="timerLabel">Время на решение</div>
+            <button class="timer-close-btn" id="timerCloseBtn">✕ Закрыть</button>
+        </div>
+    </div>
     </div>
 
     <!-- Модалка выбора события -->
