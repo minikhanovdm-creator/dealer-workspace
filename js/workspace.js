@@ -35,6 +35,14 @@ function initWorkspace() {
     const timerLabel = document.getElementById('timerLabel');
     const timerCloseBtn = document.getElementById('timerCloseBtn');
 
+    // Модалка стеков
+    const stacksBtn = document.getElementById('stacksBtn');
+    const stacksModal = document.getElementById('stacksModal');
+    const stacksModalClose = document.getElementById('stacksModalClose');
+    const stacksModalBody = document.getElementById('stacksModalBody');
+    const stacksCancel = document.getElementById('stacksCancel');
+    const stacksSave = document.getElementById('stacksSave');
+
     let selectedSeatIndex = null;
     let timerInterval = null;
     let timerSeconds = 30;
@@ -51,6 +59,8 @@ function initWorkspace() {
 
     let dataLoaded = false;
     let shiftLost = false;
+    let currentPlayers = Array(9).fill('');
+    let currentStacks = Array(9).fill(null);
 
     function handleShiftLost(reason) {
         if (shiftLost) return;
@@ -61,6 +71,8 @@ function initWorkspace() {
         dealerBtn.style.pointerEvents = 'none';
         endShiftBtn.style.opacity = '0.4';
         endShiftBtn.style.pointerEvents = 'none';
+        if (timerBtn) { timerBtn.style.opacity = '0.4'; timerBtn.style.pointerEvents = 'none'; }
+        if (stacksBtn) { stacksBtn.style.opacity = '0.4'; stacksBtn.style.pointerEvents = 'none'; }
         seatButtons.forEach(s => s.style.opacity = '0.4');
 
         alert('⚠️ Ваша смена на этом столе была завершена.\n\nПричина: ' + reason + '\n\nВы будете возвращены на экран входа.');
@@ -102,18 +114,11 @@ function initWorkspace() {
         selectedSeatIndex = null;
     }
 
-    // Закрытие модалки событий
     eventModalClose.addEventListener('click', closeEventModal);
     eventModal.addEventListener('click', (e) => {
         if (e.target === eventModal) closeEventModal();
     });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && eventModal.classList.contains('show')) {
-            closeEventModal();
-        }
-    });
 
-    // Обработчики кнопок событий
     eventTypeBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             if (selectedSeatIndex === null) return;
@@ -123,15 +128,13 @@ function initWorkspace() {
         });
     });
 
-    // Отправка события в Firebase
     function sendEvent(eventType, seatIndex) {
         if (!dataLoaded) {
             alert('Данные ещё не загружены. Подождите несколько секунд.');
             return;
         }
 
-        const players = currentPlayers || Array(9).fill('');
-        const playerName = players[seatIndex] ? players[seatIndex].trim() : '';
+        const playerName = currentPlayers[seatIndex] ? currentPlayers[seatIndex].trim() : '';
 
         const eventRecord = {
             type: eventType,
@@ -148,9 +151,7 @@ function initWorkspace() {
         console.log('📨 Отправка события:', eventRecord);
 
         database.ref('events').push(eventRecord)
-            .then(() => {
-                console.log('✅ Событие записано:', eventType);
-            })
+            .then(() => console.log('✅ Событие записано:', eventType))
             .catch((error) => {
                 console.error('❌ Ошибка записи события:', error);
                 alert('Ошибка при отправке события');
@@ -158,8 +159,6 @@ function initWorkspace() {
     }
 
     // Слушаем изменения по своему столу
-    let currentPlayers = Array(9).fill('');
-
     database.ref(`tables/${tableKey}`).on('value', (snapshot) => {
         const data = snapshot.val();
 
@@ -184,6 +183,7 @@ function initWorkspace() {
 
         dataLoaded = true;
         currentPlayers = data.players || Array(9).fill('');
+        currentStacks = data.stacks || Array(9).fill(null);
         console.log('📊 Данные стола загружены:', data);
 
         dealsCountEl.textContent = data.dealsCount || 0;
@@ -211,14 +211,13 @@ function initWorkspace() {
             return;
         }
 
-        // Активируем режим охлаждения на 20 секунд
         dealCooldown = true;
         dealerBtn.classList.add('cooldown');
-        
+
         let secondsLeft = 20;
         const timerEl = dealerBtn.querySelector('.btn-deal-timer');
         const textEl = dealerBtn.querySelector('.btn-deal-text');
-        
+
         if (timerEl) {
             timerEl.textContent = `⏳ ${secondsLeft}с`;
             timerEl.style.display = 'inline';
@@ -228,7 +227,7 @@ function initWorkspace() {
         dealCooldownTimer = setInterval(() => {
             secondsLeft--;
             if (timerEl) timerEl.textContent = `⏳ ${secondsLeft}с`;
-            
+
             if (secondsLeft <= 0) {
                 clearInterval(dealCooldownTimer);
                 dealCooldown = false;
@@ -238,7 +237,6 @@ function initWorkspace() {
             }
         }, 1000);
 
-        // Записываем раздачу
         database.ref(`tables/${tableKey}/dealsCount`).transaction((currentCount) => {
             return (currentCount || 0) + 1;
         }).then(() => {
@@ -247,7 +245,6 @@ function initWorkspace() {
             console.error('❌ Ошибка при записи раздачи:', error);
         });
 
-        // Визуальный отклик
         dealerBtn.style.transform = 'scale(0.97)';
         setTimeout(() => { dealerBtn.style.transform = 'scale(1)'; }, 150);
     });
@@ -360,8 +357,6 @@ function initWorkspace() {
             openTimer();
         });
         console.log('✅ Обработчик таймера установлен');
-    } else {
-        console.error('❌ Кнопка timerBtn не найдена!');
     }
 
     if (timerCloseBtn) {
@@ -374,11 +369,144 @@ function initWorkspace() {
         });
     }
 
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && timerModal && timerModal.classList.contains('show')) {
-            closeTimer();
+    // ============================================
+    // 📊 ПЕРЕСЧЁТ СТЕКОВ
+    // ============================================
+    function openStacksModal() {
+        if (!stacksModal || !stacksModalBody) {
+            console.error('❌ Элементы модалки стеков не найдены!');
+            return;
         }
-    });
+
+        if (!dataLoaded) {
+            alert('Данные ещё не загружены. Подождите несколько секунд.');
+            return;
+        }
+
+        // Проверяем, есть ли вообще игроки за столом
+        const hasPlayers = currentPlayers.some(p => p && p.trim());
+        if (!hasPlayers) {
+            alert('За столом нет игроков. Сначала менеджер должен внести имена игроков.');
+            return;
+        }
+
+        stacksModalBody.innerHTML = '';
+
+        for (let i = 0; i < 9; i++) {
+            const playerName = (currentPlayers[i] || '').trim();
+            const stack = (currentStacks[i] === null || currentStacks[i] === undefined) ? '' : currentStacks[i];
+
+            const row = document.createElement('div');
+            row.className = 'stack-input-row' + (playerName ? '' : ' disabled');
+
+            row.innerHTML = `
+                <span class="stack-seat">SIT ${i + 1}</span>
+                <span class="stack-player">${playerName || '—'}</span>
+                <input type="number" class="stack-input" data-index="${i}"
+                       value="${stack}" ${playerName ? '' : 'disabled'}
+                       placeholder="0" min="0" step="100" inputmode="numeric">
+            `;
+            stacksModalBody.appendChild(row);
+        }
+
+        stacksModal.classList.add('show');
+        console.log('📊 Модалка стеков открыта');
+    }
+
+    function closeStacksModal() {
+        if (stacksModal) stacksModal.classList.remove('show');
+        console.log('📊 Модалка стеков закрыта');
+    }
+
+    function saveStacks() {
+        const inputs = stacksModalBody.querySelectorAll('.stack-input:not([disabled])');
+        const newStacks = Array(9).fill(null);
+
+        let filledCount = 0;
+        inputs.forEach(input => {
+            const idx = parseInt(input.dataset.index);
+            const val = input.value.trim();
+            if (val === '') {
+                newStacks[idx] = null;
+            } else {
+                const num = parseInt(val, 10);
+                if (!isNaN(num) && num >= 0) {
+                    newStacks[idx] = num;
+                    filledCount++;
+                } else {
+                    newStacks[idx] = null;
+                }
+            }
+        });
+
+        console.log('💾 Сохраняем стеки:', newStacks, 'Заполнено:', filledCount);
+
+        database.ref(`tables/${tableKey}/stacks`).set(newStacks)
+            .then(() => {
+                currentStacks = newStacks;
+
+                // Отправляем событие менеджеру
+                const eventRecord = {
+                    type: 'stacks_counted',
+                    tableId: tableId,
+                    tableTitle: tableTitle,
+                    seatIndex: -1,
+                    seatNumber: 0,
+                    dealer: dealerName,
+                    playerName: '',
+                    stacksCount: filledCount,
+                    timestamp: new Date().toISOString(),
+                    handled: false
+                };
+
+                return database.ref('events').push(eventRecord);
+            })
+            .then(() => {
+                closeStacksModal();
+                alert(`✅ Стеки сохранены (${filledCount} игроков)`);
+            })
+            .catch((error) => {
+                console.error('❌ Ошибка сохранения стеков:', error);
+                alert('Ошибка при сохранении стеков');
+            });
+    }
+
+    if (stacksBtn) {
+        stacksBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (shiftLost) return;
+            openStacksModal();
+        });
+        console.log('✅ Обработчик стеков установлен');
+    }
+
+    if (stacksModalClose) {
+        stacksModalClose.addEventListener('click', closeStacksModal);
+    }
+
+    if (stacksCancel) {
+        stacksCancel.addEventListener('click', closeStacksModal);
+    }
+
+    if (stacksSave) {
+        stacksSave.addEventListener('click', saveStacks);
+    }
+
+    if (stacksModal) {
+        stacksModal.addEventListener('click', (e) => {
+            if (e.target === stacksModal) closeStacksModal();
+        });
+    }
+
+    // Enter в полях стеков = сохранить
+    if (stacksModalBody) {
+        stacksModalBody.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                saveStacks();
+            }
+        });
+    }
 
     // ============================================
     // 🛑 КНОПКА ЗАВЕРШЕНИЯ СМЕНЫ
@@ -420,7 +548,8 @@ function initWorkspace() {
                     shiftStarted: false,
                     shiftStartTime: null,
                     dealsCount: 0,
-                    players: Array(9).fill('')
+                    players: Array(9).fill(''),
+                    stacks: Array(9).fill(null)
                 });
             }).then(() => {
                 localStorage.clear();
@@ -433,6 +562,20 @@ function initWorkspace() {
             console.error('❌ Ошибка получения данных стола:', error);
             alert('Не удалось получить данные стола.');
         });
+    });
+
+    // ============================================
+    // ⌨️ ЗАКРЫТИЕ МОДАЛОК ПО ESCAPE
+    // ============================================
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (timerModal && timerModal.classList.contains('show')) {
+            closeTimer();
+        } else if (stacksModal && stacksModal.classList.contains('show')) {
+            closeStacksModal();
+        } else if (eventModal && eventModal.classList.contains('show')) {
+            closeEventModal();
+        }
     });
 
     console.log('✅ workspace.js полностью инициализирован');
