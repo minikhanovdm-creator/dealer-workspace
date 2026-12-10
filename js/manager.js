@@ -748,7 +748,17 @@ function startManager() {
             seatNumber: ev.seatNumber
         };
 
-        playSoundForEvent(ev.type);
+                playSoundForEvent(ev.type);
+        
+        // Отправляем push-уведомление
+        const eventLabel = EVENT_CONFIG[ev.type]?.label || ev.type;
+        const playerInfo = ev.playerName ? ` • ${ev.playerName}` : '';
+        sendNotification(
+            `${eventLabel} — ${ev.tableTitle}`,
+            `SIT ${ev.seatNumber}${playerInfo} • Дилер: ${ev.dealer}`,
+            ev.type
+        );
+        
         renderActiveEvents();
         renderTables(previousTables);
     });
