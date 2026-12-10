@@ -8,7 +8,7 @@
     <meta http-equiv="Expires" content="0">
     <title>Рабочее место дилера</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
-    <link rel="stylesheet" href="css/style.css?v=30">
+    <link rel="stylesheet" href="css/style.css?v=31">
 </head>
 <body>
     <div class="workspace-container">
@@ -48,6 +48,9 @@
             <button id="timerBtn" class="btn-timer">
                 ⏱️ Таймер 30 сек
             </button>
+            <button id="stacksBtn" class="btn-stacks">
+                📊 Пересчёт стеков
+            </button>
             <button id="endShiftBtn" class="btn-end-shift">
                 Завершить смену
             </button>
@@ -82,12 +85,28 @@
         </div>
     </div>
 
+    <!-- Модалка пересчёта стеков -->
+    <div class="stacks-modal" id="stacksModal">
+        <div class="stacks-modal-content">
+            <div class="stacks-modal-header">
+                <h3>📊 Пересчёт стеков</h3>
+                <button class="stacks-modal-close" id="stacksModalClose">✕</button>
+            </div>
+            <div class="stacks-modal-hint">Введите суммы фишек для игроков на перерыве. Пустые места недоступны.</div>
+            <div class="stacks-modal-body" id="stacksModalBody"></div>
+            <div class="stacks-modal-footer">
+                <button class="btn-cancel" id="stacksCancel">Отмена</button>
+                <button class="btn-save" id="stacksSave">💾 Сохранить</button>
+            </div>
+        </div>
+    </div>
+
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-    <script src="js/firebase-config.js?v=30"></script>
-    <script src="js/auth.js?v=30"></script>
+    <script src="js/firebase-config.js?v=31"></script>
+    <script src="js/auth.js?v=31"></script>
     <script src="js/theme.js?v=1"></script>
-    <script src="js/workspace.js?v=30"></script>
+    <script src="js/workspace.js?v=31"></script>
 </body>
 </html>
