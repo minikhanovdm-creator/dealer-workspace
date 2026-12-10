@@ -23,6 +23,130 @@ function startManager() {
 
     console.log('✅ Все критические элементы DOM найдены');
 
+    // ============================================
+    // 🔔 PUSH-УВЕДОМЛЕНИЯ
+    // ============================================
+    let notificationsEnabled = false;
+    const notifyToggleBtn = document.getElementById('notifyToggle');
+
+    // Загрузка сохранённого состояния
+    if (localStorage.getItem('notificationsEnabled') === 'true') {
+        notificationsEnabled = true;
+    }
+
+    // Запрос разрешения и обновление кнопки
+    async function updateNotificationButton() {
+        if (!('Notification' in window)) {
+            if (notifyToggleBtn) {
+                notifyToggleBtn.textContent = '⚠️ Браузер не поддерживает';
+                notifyToggleBtn.disabled = true;
+            }
+            return;
+        }
+
+        const permission = Notification.permission;
+        console.log('🔔 Статус разрешений уведомлений:', permission);
+
+        if (notifyToggleBtn) {
+            if (permission === 'granted' && notificationsEnabled) {
+                notifyToggleBtn.textContent = '🔔 Уведомления включены';
+                notifyToggleBtn.classList.add('active');
+            } else if (permission === 'denied') {
+                notifyToggleBtn.textContent = '🚫 Уведомления заблокированы';
+                notifyToggleBtn.disabled = true;
+            } else {
+                notifyToggleBtn.textContent = '🔔 Уведомления выключены';
+                notifyToggleBtn.classList.remove('active');
+            }
+        }
+    }
+
+    // Запрос разрешения при первом клике
+    async function requestNotificationPermission() {
+        if (!('Notification' in window)) {
+            alert('Ваш браузер не поддерживает уведомления');
+            return false;
+        }
+
+        if (Notification.permission === 'granted') {
+            return true;
+        }
+
+        if (Notification.permission === 'denied') {
+            alert('Уведомления заблокированы. Разрешите их в настройках браузера.');
+            return false;
+        }
+
+        const permission = await Notification.requestPermission();
+        return permission === 'granted';
+    }
+
+    // Отправка уведомления
+    function sendNotification(title, body, eventType = 'info') {
+        if (!notificationsEnabled) return;
+        if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+        // Иконки для разных типов событий
+        const icons = {
+            sit_open: '🚪',
+            hand_of_day: '🌟',
+            combo_72: '7️⃣',
+            combo_102: '🔟',
+            quads: '💎',
+            straight_flush: '💠',
+            royal_flush: '👑',
+            info: 'ℹ️'
+        };
+
+        const icon = icons[eventType] || '🃏';
+
+        try {
+            const notification = new Notification(`${icon} ${title}`, {
+                body: body,
+                icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🃏</text></svg>',
+                badge: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🃏</text></svg>',
+                tag: `event-${Date.now()}`, // уникальный тег чтобы не группировались
+                requireInteraction: eventType === 'royal_flush' || eventType === 'straight_flush', // важные не исчезают сами
+                silent: false
+            });
+
+            // Автозакрытие через 10 секунд (кроме важных)
+            if (eventType !== 'royal_flush' && eventType !== 'straight_flush') {
+                setTimeout(() => notification.close(), 10000);
+            }
+
+            console.log('🔔 Уведомление отправлено:', title);
+        } catch (error) {
+            console.error('❌ Ошибка уведомления:', error);
+        }
+    }
+
+    // Обработчик кнопки уведомлений
+    if (notifyToggleBtn) {
+        notifyToggleBtn.addEventListener('click', async () => {
+            if (notificationsEnabled) {
+                // Выключаем
+                notificationsEnabled = false;
+                localStorage.setItem('notificationsEnabled', 'false');
+                updateNotificationButton();
+            } else {
+                // Включаем — запрашиваем разрешение
+                const granted = await requestNotificationPermission();
+                if (granted) {
+                    notificationsEnabled = true;
+                    localStorage.setItem('notificationsEnabled', 'true');
+                    
+                    // Тестовое уведомление
+                    sendNotification('Уведомления включены', 'Вы будете получать оповещения о событиях за столами', 'info');
+                }
+                updateNotificationButton();
+            }
+        });
+
+        // Инициализация кнопки
+        updateNotificationButton();
+    }
+    
     const ALL_TABLE_KEYS = [];
     for (let i = 1; i <= 12; i++) ALL_TABLE_KEYS.push(`table_${i}`);
     ALL_TABLE_KEYS.push('table_final');
