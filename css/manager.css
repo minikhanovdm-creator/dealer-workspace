@@ -898,7 +898,44 @@ body.dark-theme .modal-footer {
 }
 
 .btn-save:hover { background: #229954; }
+/* Отображение стека на кнопке места */
+.seat-stack {
+    font-size: 11px;
+    font-weight: 700;
+    color: #8e44ad;
+    line-height: 1.1;
+}
 
+body.dark-theme .seat-stack {
+    color: #bb8fce;
+}
+
+.seat-btn.active .seat-stack,
+.seat-btn.event-sit_open .seat-stack,
+.seat-btn.event-hand_of_day .seat-stack,
+.seat-btn.event-combo_72 .seat-stack,
+.seat-btn.event-combo_102 .seat-stack,
+.seat-btn.event-quads .seat-stack,
+.seat-btn.event-straight_flush .seat-stack {
+    color: white;
+}
+
+.seat-btn.event-royal_flush .seat-stack {
+    color: #2c3e50;
+}
+
+/* Общая сумма стеков в инфо стола */
+.stack-total {
+    color: #8e44ad;
+}
+
+body.dark-theme .stack-total {
+    color: #bb8fce;
+}
+
+/* Цвет карточки события пересчёта стеков */
+.event-item.type-stacks_counted { border-left-color: var(--info-color); }
+.event-item.type-stacks_counted .event-item-type { color: var(--info-color); }
 /* Адаптивность */
 @media (max-width: 768px) {
     .tables-grid { grid-template-columns: 1fr; }
