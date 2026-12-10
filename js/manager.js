@@ -42,7 +42,7 @@ function startManager() {
         combo_102: { icon: '🔟2️⃣', label: '10 и 2', priority: 3 },
         quads: { icon: '💎', label: 'Каре', priority: 4 },
         straight_flush: { icon: '💠', label: 'Стрит флеш', priority: 5 },
-        royal_flush: { icon: '👑', label: 'Ройал флеш', priority: 6 }
+        royal_flush: { icon: '👑', label: 'Роял флеш', priority: 6 }
     };
 
     // ============================================
