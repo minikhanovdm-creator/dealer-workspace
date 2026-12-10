@@ -261,7 +261,134 @@ function initWorkspace() {
             openEventModal(index);
         });
     });
+    // ============================================
+    // ⏱️ ТАЙМЕР ПРИНЯТИЯ РЕШЕНИЯ
+    // ============================================
+    
+    // Инициализация аудио для таймера
+    function initTimerAudio() {
+        if (!timerAudioContext) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+                timerAudioContext = new AudioContextClass();
+            }
+        }
+        if (timerAudioContext && timerAudioContext.state === 'suspended') {
+            timerAudioContext.resume();
+        }
+    }
 
+    // Громкий тревожный звук
+    function playTimerAlarm() {
+        if (!timerAudioContext) return;
+        
+        try {
+            // Серия громких сигналов
+            for (let i = 0; i < 5; i++) {
+                const oscillator = timerAudioContext.createOscillator();
+                const gainNode = timerAudioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(timerAudioContext.destination);
+                
+                oscillator.type = 'square';
+                oscillator.frequency.setValueAtTime(880, timerAudioContext.currentTime + i * 0.3);
+                oscillator.frequency.exponentialRampToValueAtTime(440, timerAudioContext.currentTime + i * 0.3 + 0.25);
+                
+                gainNode.gain.setValueAtTime(0.8, timerAudioContext.currentTime + i * 0.3);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, timerAudioContext.currentTime + i * 0.3 + 0.28);
+                
+                oscillator.start(timerAudioContext.currentTime + i * 0.3);
+                oscillator.stop(timerAudioContext.currentTime + i * 0.3 + 0.3);
+            }
+            
+            console.log('🔊 Таймер: тревожный сигнал воспроизведён');
+        } catch (error) {
+            console.error('❌ Ошибка воспроизведения сигнала таймера:', error);
+        }
+    }
+
+    // Открыть таймер
+    function openTimer() {
+        initTimerAudio();
+        
+        timerSeconds = 30;
+        timerFinished = false;
+        timerDisplay.textContent = timerSeconds;
+        timerDisplay.className = 'timer-display';
+        timerLabel.textContent = 'Время на решение';
+        timerModal.classList.add('show');
+        
+        console.log('⏱️ Таймер запущен: 30 секунд');
+        
+        // Запуск обратного отсчёта
+        timerInterval = setInterval(() => {
+            timerSeconds--;
+            timerDisplay.textContent = timerSeconds;
+            
+            // Изменение цвета на последних секундах
+            if (timerSeconds <= 10 && timerSeconds > 5) {
+                timerDisplay.className = 'timer-display warning';
+            } else if (timerSeconds <= 5) {
+                timerDisplay.className = 'timer-display danger';
+            }
+            
+            if (timerSeconds <= 0) {
+                clearInterval(timerInterval);
+                timerFinished = true;
+                timerDisplay.textContent = '0';
+                timerDisplay.className = 'timer-display blink';
+                timerLabel.textContent = 'Время вышло!';
+                
+                // Громкий сигнал
+                playTimerAlarm();
+                
+                console.log('⏱️ Таймер завершён');
+            }
+        }, 1000);
+    }
+
+    // Закрыть таймер
+    function closeTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        timerModal.classList.remove('show');
+        timerFinished = false;
+        console.log('⏱️ Таймер закрыт');
+    }
+
+    // Обработчики таймера
+    if (timerBtn) {
+        timerBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (shiftLost) return;
+            openTimer();
+        });
+    }
+
+    if (timerCloseBtn) {
+        timerCloseBtn.addEventListener('click', () => {
+            closeTimer();
+        });
+    }
+
+    // Закрытие по клику на фон
+    if (timerModal) {
+        timerModal.addEventListener('click', (e) => {
+            if (e.target === timerModal) {
+                closeTimer();
+            }
+        });
+    }
+
+    // Закрытие по Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && timerModal.classList.contains('show')) {
+            closeTimer();
+        }
+    });
     // Кнопка завершения смены
     endShiftBtn.addEventListener('click', (e) => {
         e.preventDefault();
